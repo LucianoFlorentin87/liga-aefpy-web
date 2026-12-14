@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" preserveAspectRatio="none">
+  <defs>
+    <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="skewX(-22)">
+      <circle cx="3" cy="3" r="2.3" fill="white"/>
+      <circle cx="9" cy="9" r="1.8" fill="white"/>
+    </pattern>
+    <mask id="print"><rect width="800" height="560" fill="url(#dots)"/></mask>
+    <radialGradient id="pink"><stop stop-color="#ff13b4"/><stop offset="1" stop-color="#ff13b4" stop-opacity="0"/></radialGradient>
+    <radialGradient id="blue"><stop stop-color="#00edff"/><stop offset="1" stop-color="#00edff" stop-opacity="0"/></radialGradient>
+    <g id="brush">
+      <g mask="url(#print)">
+        <ellipse cx="420" cy="170" rx="330" ry="77" fill="url(#pink)"/>
+        <ellipse cx="320" cy="349" rx="260" ry="66" fill="url(#blue)"/>
+      </g>
+      <path fill="#ff009f" d="M0 209 630 189 574 202 800 195 654 211 705 214 169 239 235 225 0 245Z"/>
+      <path fill="#fff500" d="M63 249 710 221 639 232 760 227 0 269Z"/>
+      <path fill="#00eaff" d="M0 332 677 297 614 308 731 300 117 345 190 333Z"/>
+    </g>
+  </defs>
+  <use href="#brush" transform="rotate(-32 400 280)"/>
+</svg>
