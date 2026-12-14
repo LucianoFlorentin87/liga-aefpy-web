@@ -463,6 +463,12 @@ table.data-table tbody tr:hover {
   padding-block: .5rem;
   font: 900 1rem/1.15 var(--font-stencil), sans-serif;
 }
+.league-mobile-menu nav > div {
+  margin-top: .5rem;
+}
+.league-mobile-menu nav > a:first-child + div {
+  margin-top: .875rem;
+}
 .league-mobile-menu nav p {
   font: 900 .8rem/1.25 var(--font-stencil), sans-serif;
   color: var(--color-red-accent);
