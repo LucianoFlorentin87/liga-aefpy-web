@@ -1375,7 +1375,7 @@ table.data-table tbody tr:hover {
   text-transform: uppercase;
 }
 .arena-leader-team h3::before { content: ""; }
-.arena-leader-team h3::after, .arena-news i {
+.arena-leader-team h3::after {
   content: "→";
   color: #ffff00;
   border: 2px solid currentColor;
@@ -1398,24 +1398,9 @@ table.data-table tbody tr:hover {
   mask: url("/liga-diagonales.svg") center / 100% 100% no-repeat;
 }
 .arena-news h2, .arena-news .arena-section-link, :root[data-theme="dark"] .arena-videos .arena-section-heading { color: #ffff00; }
-.arena-news ul { width: min(68rem, 92%); margin: 2rem auto; border: 1px solid white; background: #000096; }
-.arena-news li + li { border-top: 1px solid white; }
-.arena-news li a {
-  display: grid;
-  grid-template-columns: auto 9rem 1fr auto;
-  gap: 1rem;
-  align-items: center;
-  text-align: left;
-  padding: 1.2rem;
-  overflow-wrap: anywhere;
-}
-.arena-news li span { text-align: center; border: 1px solid white; border-radius: 2rem; padding: .35rem; font-size: .85rem; }
-.arena-news li a:hover { background: #3132fe; }
+
 @media (max-width: 48rem) {
   .arena-spotlight .arena-podium { grid-template-columns: 1fr; max-width: 24rem; margin-inline: auto; }
-  .arena-news li a { grid-template-columns: auto 1fr auto; gap: .7rem; padding: .9rem; }
-  .arena-news strong { grid-column: 1 / 3; }
-  .arena-news i { grid-column: 3; grid-row: 1 / 3; }
 }
 
 /* Botones de detalle con signo más y colores invertidos al interactuar. */
@@ -1663,4 +1648,115 @@ table.data-table tbody tr:hover {
   .admin-main .admin-stat-card { padding: .7rem .5rem; display: flex; flex-direction: column; }
   .admin-main .admin-stat-card > p:first-child { font-size: .72rem; line-height: 1.25; overflow-wrap: anywhere; }
   .admin-main .admin-stat-card > p:last-child { margin-top: auto; padding-top: .35rem; }
+}
+
+/* Portada */
+.arena-cover .arena-hero-grid {
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 0;
+  padding-block: 0;
+}
+.arena-cover .arena-intro { position: relative; z-index: 1; padding-block: clamp(2rem,4vw,4rem); }
+.arena-hero-art { position: relative; align-self: stretch; min-height: min(43vw, 38rem); }
+.arena-hero-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+  mask-image: linear-gradient(90deg, transparent, black 12%, black 94%, transparent);
+}
+.arena-cover .arena-description { color: #e3e7ff; }
+.arena-cover .arena-headline { font-size: clamp(3rem, 8.1vw, 7.6rem); }
+.arena-cover .arena-bottomline { position: relative; color: #e3e7ff; }
+.arena-spotlight .arena-leader-team > :first-child {
+  position: relative;
+  background: #fff;
+  border-radius: 50%;
+  color: #000096;
+  padding: .6rem;
+  box-shadow: 0 0 0 4px #ffffff32, 0 10px 24px #00006e66;
+}
+.arena-spotlight .arena-leader-team > img { object-fit: contain; }
+.arena-spotlight .arena-leader-team { margin-block-start: 1.5rem; gap: 1.5rem; }
+.arena-spotlight .arena-leader {
+  background: repeating-linear-gradient(125deg,transparent 0 27px,#ffffff08 28px 30px),
+              radial-gradient(ellipse at 50% 45%,#3132fe,#000096 78%);
+}
+.league-home .arena-data-grid { align-items: stretch; }
+.arena-score-column { display: flex; flex-direction: column; gap: 1rem; min-width: 0; }
+.arena-score-column > .card { flex: 1; display: flex; flex-direction: column; }
+.arena-score-column > .card > :last-child { margin-block: auto; }
+.arena-score-column .arena-match { color: #fff; box-shadow: none; }
+.arena-score-column .arena-match :is(.arena-versus,.arena-match-teams>div>span:last-child) { color: #dbe0ff; }
+.arena-score-column .arena-match-time { flex-wrap: wrap; overflow-wrap: anywhere; }
+.club-track .league-team-card > img { padding: .25rem; background: white; border-radius: 50%; }
+.arena-score-column .arena-match-empty { padding: 1rem 1.5rem; }
+.arena-score-column .arena-match-empty > span { display: none; }
+.arena-score-column .arena-match-empty h2 { font: 900 1.65rem/1.1 var(--font-stencil),sans-serif; letter-spacing: normal; }
+.arena-score-column .arena-match-empty p { color: #dbe0ff; }
+.league-highlights { max-width: 68rem; }
+.highlight-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.highlight-heading a { color: #ffff00; text-decoration: underline; text-underline-offset: .3rem; }
+.highlight-banner {
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  text-align: left;
+  overflow: hidden;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 16rem;
+  background: #3132fe;
+  border: 1px solid #ffffff55;
+  border-radius: .5rem;
+}
+.highlight-banner::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 55%,#000096 55% 58%,#ff0082 58% 61%,#000096 61% 65%,#ffff00 65%);
+}
+.highlight-banner[data-slide="1"]::before { transform: scaleY(-1); }
+.highlight-banner[data-slide="2"]::before { background: linear-gradient(60deg, transparent 55%, #ffff00 55% 58%, #000096 58% 61%, #ff0082 61%); }
+.highlight-banner > svg { width: 19%; margin-right: 8%; color: #000096; transform: rotate(9deg); }
+.highlight-banner[data-slide="2"] > svg { color: white; }
+.highlight-banner img { position: absolute; right: 0; width: 48%; height: 100%; object-fit: cover; mask-image: linear-gradient(90deg,transparent,#000 22%); z-index: -1; }
+.highlight-copy { padding: clamp(1rem,3vw,2.75rem); width: 57%; overflow-wrap: anywhere; }
+.highlight-copy > span:first-child { display: block; font-weight: 800; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: #ffff00; }
+.highlight-copy strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 900 clamp(1.5rem,3vw,3rem)/1.12 var(--font-stencil),sans-serif; margin: .75rem 0 1.25rem; }
+.highlight-copy > span:last-child { display: inline-flex; align-items: center; min-height: 44px; background: #ffff00; color: #000096; padding: .6rem 1.15rem; border-radius: 2rem; font-weight: 800; font-size: .9rem; }
+.highlight-controls { display: flex; align-items: center; justify-content: center; margin-top: .65rem; }
+.highlight-controls button { cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; color: white; font-size: 1.25rem; }
+.highlight-controls button span { width: 2rem; height: .3rem; background: #fff8; }
+.highlight-controls button[aria-current] span { background: #ffff00; }
+.highlight-controls button:last-child { border: 1px solid #ffffff80; border-radius: 50%; font-size: .9rem; margin-left: .6rem; }
+.league-site .arena-news :is(a,button):focus-visible { outline-color: #fff; }
+@media (max-width: 48rem) {
+  .arena-cover .arena-hero-grid { grid-template-columns: 1fr; }
+  .arena-cover .arena-intro { padding-block: 1.75rem .5rem; }
+  .arena-cover .arena-headline { font-size: clamp(3rem,17vw,5rem); }
+  .arena-cover .arena-edition, .arena-cover .arena-description, .arena-cover .arena-actions { margin-top: 1rem; }
+  .arena-cover .arena-actions { gap: .65rem; }
+  .arena-hero-art { margin-inline: -1rem; height: min(91vw,26rem); }
+  .arena-hero-art img { mask-image: linear-gradient(transparent, black 13%, black 92%, transparent); object-position: center 16%; }
+  .arena-cover .arena-bottomline { justify-content: center; padding-block: .95rem; }
+  .arena-cover .arena-bottomline > span:first-child { display: none; }
+  .highlight-banner { min-height: 13rem; }
+  .highlight-banner::before { translate: 10% 0; }
+  .highlight-copy { width: 68%; }
+  .highlight-banner > svg { width: 20%; margin-right: 4%; }
+  .highlight-banner img { width: 39%; }
+  .highlight-copy strong { font-size: clamp(1.2rem,5vw,1.75rem); }
+  .highlight-copy > span:last-child { font-size: .8rem; padding-inline: .85rem; }
+  .arena-score-column .arena-match-empty { padding: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arena-hero-art, .highlight-copy { animation: league-arrive .5s ease-out both; }
+  .arena-leader-team > :first-child, .highlight-banner svg, .highlight-copy > span:last-child { transition: transform .24s ease-out; }
+  .arena-leader a:is(:hover,:focus-visible) .arena-leader-team > :first-child { transform: scale(1.08); }
+  .highlight-banner:hover svg { transform: rotate(0) scale(1.05); }
+  .highlight-banner:hover .highlight-copy > span:last-child { transform: translateX(.35rem); }
 }
