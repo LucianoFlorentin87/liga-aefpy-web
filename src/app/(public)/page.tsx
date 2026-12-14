@@ -33,11 +33,24 @@ export default async function HomePage() {
   const season = await getCurrentSeason();
   const [primaryVideo, ...videos] = featuredVideos;
   const leaders = standings.slice(0, 3);
+  const acceptingTeams = registrationIsOpen(season);
   const ranked = hasCompetitiveStandings(standings, season.status);
 
   return (
     <div className="league-home">
-      {season.status === "INSCRIPCION" && <div className="arena-registration-strip"><div className="container-page flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="arena-overline">{registrationIsOpen(season) ? "Inscripciones abiertas" : "Inscripciones en revisión"}</p><strong className="text-sm">{season.name}</strong></div><Link href={"/inscripcion/" + season.slug} className="arena-section-link">Inscribí tu equipo ↗</Link></div></div>}
+      {season.status === "INSCRIPCION" && (
+        <div className="arena-registration-strip">
+          <div className="container-page flex items-center justify-between gap-3 py-3">
+            <div className="min-w-0 break-words">
+              <p className="arena-overline">{acceptingTeams ? "Inscripciones abiertas" : "Inscripciones cerradas"}</p>
+              <strong className="text-sm">{season.name}</strong>
+            </div>
+            <Link href={"/inscripcion/" + season.slug} className="arena-section-link shrink-0">
+              {acceptingTeams ? "Inscribí tu equipo" : "Ver detalles"} ↗
+            </Link>
+          </div>
+        </div>
+      )}
       <section className="arena-hero">
         <FootballPitch className="arena-pitch" />
         <div className="container-page arena-hero-grid">
@@ -59,7 +72,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {upcomingMatches.length > 0 && <section className="arena-schedule">
+      {upcomingMatches.length > 0 && <section className="arena-schedule arena-section">
         <div className="container-page">
           <div className="arena-section-heading"><div><p className="arena-overline">En agenda</p><h2>La próxima jugada.</h2></div><Link href="/fixture" className="arena-section-link">Todo el fixture</Link></div>
           <UpcomingMatchesSlider matches={upcomingMatches} />

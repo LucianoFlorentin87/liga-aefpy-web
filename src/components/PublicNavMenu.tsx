@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PUBLIC_NAV_GROUPS, type PublicNavLink } from "@/components/PublicNav";
@@ -12,14 +12,19 @@ function isActive(pathname: string, href: string) {
 function NavGroup({ label, items, pathname }: { label: string; items: PublicNavLink[]; pathname: string }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const menuId = useId();
   const groupActive = items.some((item) => isActive(pathname, item.href));
 
   useEffect(() => {
+    if (!open) return;
     function onClickOutside(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
     }
     function onEscape(e: KeyboardEvent) {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        ref.current?.querySelector("button")?.focus();
+      }
     }
     document.addEventListener("mousedown", onClickOutside);
     document.addEventListener("keydown", onEscape);
@@ -27,13 +32,15 @@ function NavGroup({ label, items, pathname }: { label: string; items: PublicNavL
       document.removeEventListener("mousedown", onClickOutside);
       document.removeEventListener("keydown", onEscape);
     };
-  }, []);
+  }, [open]);
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative" onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <button
         type="button"
-        aria-haspopup="true"
+        aria-controls={open ? menuId : undefined}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         data-active={groupActive}
@@ -45,16 +52,16 @@ function NavGroup({ label, items, pathname }: { label: string; items: PublicNavL
       </button>
       {open && (
         <div
-          role="menu"
+          id={menuId}
           className="absolute left-0 top-full z-30 mt-1 min-w-[10rem] rounded-lg border border-white/10 bg-[var(--color-navy-950)] p-1.5 shadow-xl"
         >
           {items.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              role="menuitem"
+              aria-current={isActive(pathname, item.href) ? "page" : undefined}
               onClick={() => setOpen(false)}
-              className={`block rounded-md px-3 py-2 text-[0.8rem] font-semibold ${
+              className={`flex min-h-11 items-center rounded-md px-3 py-2 text-sm font-semibold ${
                 isActive(pathname, item.href) ? "bg-white/10 text-white" : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
             >
@@ -74,7 +81,7 @@ export function PublicNavMenu() {
   const pathname = usePathname();
 
   return (
-    <nav className="league-nav hidden xl:flex">
+    <nav aria-label="Navegación principal" className="league-nav hidden xl:flex">
       {PUBLIC_NAV_GROUPS.map((entry) =>
         "items" in entry ? (
           <NavGroup key={entry.label} label={entry.label} items={entry.items} pathname={pathname} />

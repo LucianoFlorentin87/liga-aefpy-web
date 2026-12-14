@@ -30,7 +30,7 @@ export function Logo({
     <span className="inline-flex shrink-0 items-center gap-2.5">
       <Image
         src="/logo-liga-aefpy.png"
-        alt={name}
+        alt={withWordmark ? "" : name}
         width={size}
         height={size}
         className="shrink-0 rounded-lg"
@@ -47,7 +47,7 @@ export function Logo({
           </span>
           {showTagline && (
             <span
-              className={`block whitespace-nowrap text-[0.65rem] font-medium uppercase tracking-wider ${
+              className={`block text-[0.65rem] font-medium uppercase tracking-wider ${
                 variant === "light" ? "text-white/70" : "text-[var(--color-gray-500)]"
               }`}
             >

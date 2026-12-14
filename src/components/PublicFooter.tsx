@@ -20,7 +20,7 @@ export async function PublicFooter() {
 
         <nav className="grid grid-cols-2 gap-x-8 gap-y-1.5 text-[0.8rem] sm:grid-cols-3">
           {PUBLIC_NAV_FLAT.map((item) => (
-            <Link key={item.href} href={item.href} className="text-white hover:text-white">
+            <Link key={item.href} href={item.href} className="inline-flex min-h-9 items-center justify-center text-white">
               {item.label}
             </Link>
           ))}

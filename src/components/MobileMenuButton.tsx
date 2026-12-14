@@ -39,7 +39,9 @@ export function MobileMenuButton({ voter }: { voter: AccountVoterIdentity | null
   }, [open]);
 
   return (
-    <div ref={containerRef} className="xl:hidden">
+    <div ref={containerRef} className="xl:hidden" onBlur={event => {
+      if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+    }}>
       <button
         ref={buttonRef}
         aria-controls={menuId}
