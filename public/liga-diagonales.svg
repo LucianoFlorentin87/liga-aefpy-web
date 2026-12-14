@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 400" preserveAspectRatio="none" fill="#ffff00">
+  <g id="slashes">
+    <path d="M-30 112 132 44a15 15 0 0 1 12 28L-30 145Z"/>
+    <path d="m75 179 27-80 40-17-45 135Z"/>
+    <path d="M-15 218 389 48" stroke="#ffff00" stroke-width="10" stroke-linecap="round"/>
+    <path d="M395 54l-15 45-7-16 7-22Z"/>
+    <path d="m46 268 280-118a24 24 0 0 1 18 44L64 312Z"/>
+    <path d="m190 391 38-114 65-27-58 174h-31Z"/>
+  </g>
+  <use href="#slashes" transform="rotate(180 800 200)"/>
+</svg>

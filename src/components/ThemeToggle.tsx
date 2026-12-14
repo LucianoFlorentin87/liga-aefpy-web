@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 /**
  * Botón de modo claro/oscuro. Lee el tema ya aplicado por el script inline
- * de layout.tsx (o el de sistema, si el usuario nunca lo tocó) recién al
+ * de layout.tsx (o el azul de la liga, si el usuario nunca lo tocó) recién al
  * montar — así el primer render del cliente coincide con lo que el usuario
  * ya está viendo y no hay parpadeo. Al tocarlo, guarda una preferencia
  * explícita que a partir de ahí gana siempre sobre el tema del sistema.
@@ -13,8 +13,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const [isDark, setIsDark] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const stored = localStorage.getItem("theme");
-    const dark = stored === "dark" || (stored !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+    const dark = document.documentElement.dataset.theme !== "light";
     const frame = requestAnimationFrame(() => setIsDark(dark));
     return () => cancelAnimationFrame(frame);
   }, []);
