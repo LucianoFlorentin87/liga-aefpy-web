@@ -1472,6 +1472,19 @@ table.data-table tbody tr:hover {
   .league-site .arena-actions :is(.arena-button,.arena-text-link) { padding-inline: .8rem; font-size: .9rem; }
 }
 .arena-final-grid .league-team-card:hover { border-color: #ff0082; }
+.league-home .arena-final-grid {
+  background: #fff;
+  border-top: 0;
+  box-shadow: 0 0 0 100vmax #fff;
+  clip-path: inset(0 -100vmax);
+}
+:root .league-site .league-home section.arena-final-grid .arena-section-heading {
+  --detail-color: #000096;
+  --detail-ink: #fff;
+  --color-red-accent: #3132fe;
+}
+.arena-final-grid > div:first-child > p { color: #41416d; }
+.league-site .arena-final-grid .card :focus-visible { outline-color: #ffff00; }
 .arena-final-grid > div:first-child {
   --color-red-500: #ff0082;
   --color-red-600: #ff0082;
