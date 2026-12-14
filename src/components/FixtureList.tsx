@@ -21,7 +21,11 @@ export function FixtureList({
   oddsByMatch?: Record<string, MatchOdds | null>;
 }) {
   if (matches.length === 0) {
-    return <EmptyState title="Sin datos registrados" hint="Todavía no hay partidos cargados en el fixture." />;
+    return (
+      <div className="card p-3 sm:p-5">
+        <EmptyState title="Sin datos registrados" hint="Todavía no hay partidos cargados en el fixture." />
+      </div>
+    );
   }
 
   const byMatchday = new Map<number, MatchWithTeams[]>();

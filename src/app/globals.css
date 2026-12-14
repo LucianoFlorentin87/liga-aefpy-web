@@ -1484,7 +1484,7 @@ table.data-table tbody tr:hover {
 @media (width >= 40rem) {
   .club-track { mask-image: var(--club-mask, none); }
 }
-.league-home .arena-final-grid {
+.league-home :is(.arena-final-grid, .arena-data-grid) {
   background: #fff;
   border-top: 0;
   box-shadow: 0 0 0 100vmax #fff;
@@ -1497,6 +1497,26 @@ table.data-table tbody tr:hover {
 }
 .arena-final-grid > div:first-child > p { color: #41416d; }
 .league-site .arena-final-grid .card :focus-visible { outline-color: #ffff00; }
+
+/* El fondo blanco enmarca el listado. Las tarjetas conservan su propio tema. */
+.league-site main:has(.league-list-header),
+.league-site main:has(> .league-history) { background: #fff; }
+.league-history .registration-hero {
+  color: #000096;
+  --color-red-accent: #3132fe;
+  --color-gray-500: #41416d;
+}
+.league-home .arena-data-grid + .arena-final-grid {
+  border-top: 1px solid #dfe2f5;
+}
+.league-site .league-list-header {
+  --detail-color: #000096;
+  --color-gray-500: #41416d;
+  border-bottom: 1px solid #dfe2f5;
+}
+.league-site .league-list-header + .container-page a.card:hover { border-color: #ff0082; }
+.league-site .league-list-header + .container-page .card :focus-visible,
+.league-site .arena-data-grid .card :focus-visible { outline-color: var(--color-red-accent); }
 .arena-final-grid > div:first-child {
   --color-red-500: #ff0082;
   --color-red-600: #ff0082;
