@@ -43,7 +43,11 @@ export default async function ReglamentoPage() {
               ))}
             </div>
           </div>
-        ) : (
+        ) : !publication ? null : (
+          // pdfUrl sale de publication.pdfUrl (obligatorio en el modelo) o de
+          // settings.rulesPdfUrl — si no hay publication y llegamos acá, ya
+          // se mostró el aviso de la v1.1 arriba; repetir "no publicado"
+          // contradice ese aviso en la misma pantalla.
           <div className="card p-6">
             <EmptyState title="Próximamente" hint="El reglamento todavía no fue publicado por la organización." />
           </div>
