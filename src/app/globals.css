@@ -1216,9 +1216,11 @@ table.data-table tbody tr:hover {
 }
 .league-nav {
   flex: 1;
+  column-gap: .5rem;
   margin-inline: clamp(1rem, 1.7vw, 2rem);
 }
-.league-nav > * { flex: 1; }
+.league-nav > * { flex: 1 0 auto; }
+.league-nav > a, .league-nav > div > button { padding-inline: .625rem; }
 .league-nav > div > button { width: 100%; }
 .league-account > span { margin-left: .75rem; }
 .league-nav > a, .league-nav > div > button, .league-account-action, .league-admin-link {
@@ -1234,6 +1236,9 @@ table.data-table tbody tr:hover {
 }
 .league-nav > a, .league-nav > div > button, .league-account-action { display: flex; }
 .league-account-action, .league-admin-link { padding: 0 1.4rem; text-transform: uppercase; }
+@media (min-width: 80rem) and (max-width: 86rem) {
+  .league-account-action, .league-admin-link { padding-inline: 1rem; }
+}
 .league-nav [aria-current], .league-nav [data-active="true"],
 .league-site .league-mobile-menu [aria-current="page"] {
   background: #ffff00;
