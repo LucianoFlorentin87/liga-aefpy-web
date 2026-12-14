@@ -1328,12 +1328,30 @@ table.data-table tbody tr:hover {
 
 /* Franja de equipos y novedades de portada */
 .arena-spotlight {
+  position: relative;
+  isolation: isolate;
   background: #ffff00;
   color: #000096;
   box-shadow: 0 0 0 100vmax #ffff00;
   clip-path: inset(0 -100vmax);
   text-align: center;
   max-width: 71rem;
+}
+.arena-spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(50% - 50vw);
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(90deg, white 10%, #fff5 23%, transparent 27% 73%, #fff5 77%, white 90%);
+  mask: url("/liga-diagonales.svg") center top / 100% min(100%, 32vw) no-repeat;
+}
+@media (max-width: 48rem) {
+  .arena-spotlight::before {
+    background: linear-gradient(90deg, white, #fff4 9%, transparent 23% 77%, #fff4 91%, white);
+    mask-size: 110% 12rem;
+    mask-repeat: repeat-y;
+  }
 }
 .arena-spotlight .arena-section-heading, .arena-videos .arena-section-heading {
   flex-direction: column;
