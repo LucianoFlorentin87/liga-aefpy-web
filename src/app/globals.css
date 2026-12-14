@@ -1212,15 +1212,15 @@ table.data-table tbody tr:hover {
   background: var(--bar);
   padding: 2px;
   height: 3.5rem;
+  border-radius: 2rem;
 }
 .league-nav {
   flex: 1;
-  margin-left: 1.5rem;
-  border-radius: 2rem 0 0 2rem;
+  margin-inline: clamp(1rem, 1.7vw, 2rem);
 }
 .league-nav > * { flex: 1; }
 .league-nav > div > button { width: 100%; }
-.league-account { border-radius: 0 2rem 2rem 0; }
+.league-account > span { margin-left: .75rem; }
 .league-nav > a, .league-nav > div > button, .league-account-action, .league-admin-link {
   align-items: center;
   justify-content: center;
