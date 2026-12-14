@@ -1689,7 +1689,7 @@ table.data-table tbody tr:hover {
 .arena-cover::before {
   inset: -8px;
   filter: blur(clamp(2px, .32vw, 6px));
-  opacity: .78;
+  opacity: .44;
   background:
     linear-gradient(0deg, #000096 0%, transparent 16%),
     linear-gradient(145deg, transparent 15%, #00dcff 15% 16%, transparent 16% 18%, #ff007a 18% 22%, transparent 22% 46%, #00dcff 46% 47%, transparent 47% 49%, #ff007a 49% 53%, transparent 53% 56%, #ffff00 56% 57%, transparent 57% 74%, #00dcff 74% 75%, transparent 75% 76%, #ff007a 76% 81%, transparent 81% 86%, #ffff00 86% 87.4%, transparent 87.4%),
@@ -1698,16 +1698,20 @@ table.data-table tbody tr:hover {
   mask-image: linear-gradient(90deg, #0007, #0001 12% 37%, black 63%, #0009 83%, black);
 }
 .arena-cover .arena-hero-grid::before {
-  opacity: .45;
+  opacity: .92;
   inset: 0 calc(50% - 50vw);
-  background: radial-gradient(circle, #ff32bf 1px, transparent 1.6px) 0 0 / 6px 6px;
-  mask-image: linear-gradient(145deg, transparent 37%, #000a 45%, transparent 46% 69%, #0009 74%, transparent 75%);
+  background: url('/trazos-liga.svg') 52% 0 / 62% 100% no-repeat,
+    url('/trazos-liga.svg') 137% 0 / 56% 100% no-repeat;
+  mask-image: linear-gradient(90deg, transparent 32%, #0004 43%, black 60%);
 }
 @media (max-width: 48rem) {
   .arena-cover::before {
     mask-image: linear-gradient(155deg, #0002 15%, #0001 45%, black 68%);
   }
-  .arena-cover .arena-hero-grid::before { opacity: .35; }
+  .arena-cover .arena-hero-grid::before {
+    background: url('/trazos-liga.svg') center bottom / 116% 62% no-repeat;
+    mask-image: linear-gradient(transparent 39%, black 63%);
+  }
 }
 .arena-hero-art img {
   width: 100%;
