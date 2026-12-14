@@ -3,7 +3,8 @@ import { LeagueHighlights } from "@/components/LeagueHighlights";
 import { registrationIsOpen } from "@/lib/league-validation";
 import Link from "next/link";
 import { prisma, getCurrentSeason } from "@/lib/db";
-import { computeStandingsWithTrend, computeScorers, computeDiscipline, getNextMatch, getRecentResults, getUpcomingMatches } from "@/lib/stats";
+import { computeStandingsWithTrend, computeScorers, computeDiscipline, getRecentResults, getUpcomingMatches } from "@/lib/stats";
+import { MatchSpotlight } from "@/components/MatchSpotlight";
 import { NextMatchCard } from "@/components/NextMatchCard";
 import { ResultsList } from "@/components/ResultsList";
 import { StandingsWidget } from "@/components/StandingsWidget";
@@ -20,8 +21,8 @@ import { hasCompetitiveStandings } from "@/lib/standings-presentation";
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [nextMatch, upcomingMatches, recentResults, standings, scorers, discipline, settings, featuredVideos, teams, news] = await Promise.all([
-    getNextMatch(), getUpcomingMatches(8), getRecentResults(5), computeStandingsWithTrend(), computeScorers(), computeDiscipline(),
+  const [upcomingMatches, recentResults, standings, scorers, discipline, settings, featuredVideos, teams, news] = await Promise.all([
+    getUpcomingMatches(8), getRecentResults(5), computeStandingsWithTrend(), computeScorers(), computeDiscipline(),
     prisma.tournamentSettings.findUnique({ where: { id: "settings" } }),
     prisma.video.findMany({ where: { featured: true }, orderBy: { createdAt: "desc" }, take: 4 }),
     prisma.team.findMany({ where: { status: "ACTIVO" }, orderBy: { name: "asc" }, select: { id: true, name: true, shortName: true, logoUrl: true } }),
@@ -32,6 +33,9 @@ export default async function HomePage() {
     }),
   ]);
   const season = await getCurrentSeason();
+  const nextMatch = upcomingMatches[0] ?? null;
+  const playing = season.status === "EN_CURSO";
+  const agenda = playing ? upcomingMatches.slice(1) : upcomingMatches;
   const [primaryVideo, ...videos] = featuredVideos;
   const leaders = standings.slice(0, 3);
   const acceptingTeams = registrationIsOpen(season);
@@ -39,6 +43,7 @@ export default async function HomePage() {
 
   return (
     <div className="league-home">
+      {playing && <MatchSpotlight next={nextMatch} latest={recentResults[0]} />}
       {season.status === "INSCRIPCION" && (
         <div className="arena-registration-strip">
           <div className="container-page flex items-center justify-between gap-3 py-3">
@@ -78,10 +83,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {upcomingMatches.length > 0 && <section className="arena-schedule arena-section">
+      {agenda.length > 0 && <section className="arena-schedule arena-section">
         <div className="container-page">
           <div className="arena-section-heading"><div><p className="arena-overline">En agenda</p><h2>La próxima jugada.</h2></div><Link href="/fixture" className="arena-section-link">Todo el fixture</Link></div>
-          <UpcomingMatchesSlider matches={upcomingMatches} />
+          <UpcomingMatchesSlider matches={agenda} />
         </div>
       </section>}
 
@@ -107,7 +112,7 @@ export default async function HomePage() {
               <p className="text-sm leading-relaxed">Los resultados aparecerán acá cuando termine el primer partido.</p>
             )}
           </WidgetCard>
-          {(!recentResults.length || nextMatch) && <NextMatchCard match={nextMatch} />}
+          {(!recentResults.length || nextMatch) && !(playing && nextMatch) && <NextMatchCard match={nextMatch} />}
         </div>
         <StandingsWidget rows={standings} limit={10} ranked={ranked} />
       </div>

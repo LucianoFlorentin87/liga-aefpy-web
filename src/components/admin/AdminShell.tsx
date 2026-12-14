@@ -57,12 +57,12 @@ export function AdminShell({ navGroups, userLabel, roleLabel, orgName, orgTaglin
     return () => { document.body.style.overflow = oldOverflow; document.removeEventListener("keydown", onKey); desktop.removeEventListener("change", onDesktop); };
   }, [mobileOpen]);
 
-  const sidebar = <><SidebarBrand roleLabel={roleLabel} orgTagline={orgTagline} /><div className="admin-sidebar-season"><span>Liga actual</span><strong>{seasonName}</strong><small><i />{seasonStatus === "INSCRIPCION" ? "Inscripciones" : "En curso"}</small></div><SidebarNav groups={navGroups} onNavigate={() => setMobileOpen(false)} /><Link href="/" className="admin-back-site">Ver sitio público <span aria-hidden="true">↗</span></Link></>;
+  const sidebar = <><SidebarBrand roleLabel={roleLabel} orgTagline={orgTagline} /><div className="admin-sidebar-season"><span>Liga actual</span><strong>{seasonName}</strong><small><i />{seasonStatus === "INSCRIPCION" ? "Inscripciones" : seasonStatus === "FINALIZADA" ? "Finalizada" : "En curso"}</small></div><SidebarNav groups={navGroups} onNavigate={() => setMobileOpen(false)} /><Link href="/" className="admin-back-site">Ver sitio público <span aria-hidden="true">↗</span></Link></>;
   return <div className="admin-arena">
     <a href="#admin-main" className="league-skip-link">Saltar al contenido</a>
     <header className="admin-topbar">
       <div className="flex min-w-0 items-center gap-3"><button ref={toggleRef} type="button" aria-label={mobileOpen ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileOpen} aria-controls={menuId} onClick={() => setMobileOpen(value => !value)} className="admin-icon-button lg:hidden"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 7h16M4 12h16M4 17h16" /></svg></button>
-        <Link href="/" className="admin-topbar-brand" aria-label={orgName + " · sitio público"}><Image src="/logo-liga-aefpy.png" alt="" width={32} height={32} /><span>{orgName}</span></Link><span className="admin-role-tag">{roleLabel}</span>
+        <Link href="/" className="admin-topbar-brand" aria-label={orgName + " · sitio público"}><Image className="league-crest" src="/logo-liga-aefpy.png" alt="" width={38} height={38} /><span>{orgName}</span></Link><span className="admin-role-tag">{roleLabel}</span>
       </div>
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <div className="hidden text-right md:block"><p className="text-xs font-bold">{userLabel}</p><p className="text-[0.65rem] text-[var(--color-gray-500)]">{roleLabel}</p></div>

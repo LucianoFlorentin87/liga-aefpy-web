@@ -259,7 +259,7 @@ export function MyTeamManager({ team, players }: { team: Team; players: PlayerRo
             </p>
           ) : (
             <div className="table-scroll">
-              <table className="data-table">
+              <table className="data-table roster-table">
                 <thead>
                   <tr>
                     <th>N°</th>
@@ -276,7 +276,7 @@ export function MyTeamManager({ team, players }: { team: Team; players: PlayerRo
                       <td className="font-bold text-[var(--color-gray-500)]">{p.jerseyNumber}</td>
                       <td className="font-semibold text-[var(--color-navy-900)]">
                         <span className="flex items-center gap-2">
-                          <PlayerCardThumb name={playerFullName(p)} cardImageUrl={p.efhubCard?.cardImageUrl} size={136} />
+                          <PlayerCardThumb name={playerFullName(p)} cardImageUrl={p.efhubCard?.cardImageUrl} size={48} />
                           {playerFullName(p)}
                         </span>
                       </td>

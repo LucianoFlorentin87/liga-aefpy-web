@@ -198,8 +198,8 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-xl font-extrabold text-[var(--color-navy-900)]">Jugadores</h1>
-        <div className="flex items-center gap-2">
-          <select value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} className="input !w-auto">
+        <div className="player-filters flex items-center gap-2">
+          <select aria-label="Filtrar jugadores por equipo" value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} className="input !w-auto">
             <option value="">Todos los equipos</option>
             {teams.map((t) => (
               <option key={t.id} value={t.id}>
@@ -242,7 +242,7 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
           </p>
         ) : (
           <div className="table-scroll">
-            <table className="data-table">
+            <table className="data-table roster-table">
               <thead>
                 <tr>
                   <th>N°</th>
@@ -263,7 +263,7 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
                       <td className="font-bold text-[var(--color-gray-500)]">{p.jerseyNumber}</td>
                       <td className="font-semibold text-[var(--color-navy-900)]">
                         <span className="flex items-center gap-2">
-                          <PlayerCardThumb name={playerFullName(p)} cardImageUrl={p.efhubCard?.cardImageUrl} size={136} />
+                          <PlayerCardThumb name={playerFullName(p)} cardImageUrl={p.efhubCard?.cardImageUrl} size={48} />
                           {playerFullName(p)}
                         </span>
                       </td>
