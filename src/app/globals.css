@@ -1472,6 +1472,18 @@ table.data-table tbody tr:hover {
   .league-site .arena-actions :is(.arena-button,.arena-text-link) { padding-inline: .8rem; font-size: .9rem; }
 }
 .arena-final-grid .league-team-card:hover { border-color: #ff0082; }
+@media (width < 40rem) {
+  .club-track { --club-gap: .75rem; gap: var(--club-gap); }
+  .club-track .league-team-card {
+    width: calc((100% - var(--club-gap)) / 2);
+    min-width: 0;
+    padding-inline: .5rem;
+    overflow-wrap: anywhere;
+  }
+}
+@media (width >= 40rem) {
+  .club-track { mask-image: var(--club-mask, none); }
+}
 .league-home .arena-final-grid {
   background: #fff;
   border-top: 0;

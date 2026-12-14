@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { TeamCrest } from "@/components/TeamCrest";
 import { SliderArrowButton } from "@/components/SliderArrowButton";
 import { useHorizontalScroller, edgeFadeMask } from "@/lib/useHorizontalScroller";
@@ -23,15 +24,8 @@ export function TeamsCardSlider({ teams }: { teams: TeamLite[] }) {
         <div
           ref={ref}
           onScroll={onScroll}
-          style={
-            showArrows
-              ? {
-                  maskImage: edgeFadeMask(canScrollLeft, canScrollRight),
-                  WebkitMaskImage: edgeFadeMask(canScrollLeft, canScrollRight),
-                }
-              : undefined
-          }
-          className="flex flex-1 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          style={showArrows ? { "--club-mask": edgeFadeMask(canScrollLeft, canScrollRight) } as CSSProperties : undefined}
+          className="club-track flex min-w-0 flex-1 snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth py-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {teams.map((team) => (
             <Link
