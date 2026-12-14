@@ -2101,3 +2101,71 @@ table.data-table tbody tr:hover {
   color: var(--color-surface);
   border-color: var(--color-navy-900);
 }
+/* Accesos de la liga */
+.auth-screen .auth-match {
+  grid-template-columns: 1.1fr 1fr;
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+  background: #000096;
+}
+.auth-match .auth-art {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: url('/trazos-liga.svg') center 62% / 125% 80% no-repeat,
+    radial-gradient(ellipse at 52% 70%, #3636ff, transparent 68%);
+}
+.auth-art p {
+  position: absolute;
+  top: 7%;
+  left: 13%;
+  font: 900 min(6vw, 10vh)/.97 var(--font-stencil), sans-serif;
+  color: white;
+  text-transform: uppercase;
+}
+.auth-art em { color: yellow; font-style: normal; }
+.auth-art::after {
+  content: "";
+  position: absolute;
+  inset: 33% 8% 0 1%;
+  background: url('/duelo-aefpy.webp') center bottom / contain no-repeat;
+  mask-image: linear-gradient(black 90%, transparent);
+}
+.auth-match .auth-main {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: none;
+  padding: 3rem max(2rem, calc(50% - 13rem)) 3rem max(3rem, calc(50% - 15rem));
+  background: white;
+  box-shadow: inset 0 5px #ffff00;
+}
+.auth-match .auth-main::before {
+  content: "";
+  position: absolute;
+  inset: 0 100% 0 -4vw;
+  background: linear-gradient(to bottom right, transparent 49%, #ff0082 49% 56%, white 56%);
+  pointer-events: none;
+}
+.auth-match .auth-title {
+  text-transform: uppercase;
+  font: 900 clamp(1.9rem, 3.2vw, 3rem)/1.1 var(--font-stencil), sans-serif;
+  letter-spacing: -.01em;
+}
+@media (max-width: 56rem) {
+  .auth-screen .auth-match { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  .auth-match .auth-art { height: clamp(6rem, 30vw, 11rem); background-size: 80% 155%, cover; }
+  .auth-art p { left: 6%; top: 25%; font-size: min(8vw, 3rem); }
+  .auth-match .auth-art::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, #000096 19%, #000096dd 40%, transparent 64%);
+  }
+  .auth-art::after { inset: 2% 1% 0 47%; }
+  .auth-match .auth-main { padding: 1.6rem max(1rem, calc(50% - 14rem)); }
+  .auth-match .auth-main::before { display: none; }
+  .auth-match .auth-description { margin-bottom: 1rem; }
+}
