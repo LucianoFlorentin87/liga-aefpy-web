@@ -1956,3 +1956,65 @@ table.data-table tbody tr:hover {
 .league-site .fan-signup button[type="submit"]:hover { background: #3030dd; }
 .fan-signup a { color: #000096; font-weight: 700; text-decoration: underline; }
 .league-site .fan-signup :is(a, button, input):focus-visible { outline: 2px solid #3030dd; outline-offset: 2px; }
+.team-signup {
+  color-scheme: light;
+  --color-gray-500: #494966;
+  background: white;
+  color: #191949;
+  padding: clamp(2rem, 4vw, 3.5rem) 1rem;
+  overflow-wrap: anywhere;
+}
+.team-signup > div { max-width: 40rem; margin: auto; }
+.team-signup header { text-align: center; margin-bottom: 1.5rem; }
+.team-signup header p:first-child {
+  font-weight: 800;
+  font-size: .8rem;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+.team-signup h1 {
+  color: #000096;
+  font-size: clamp(1.8rem, 5vw, 2.6rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  margin: .5rem 0;
+  text-wrap: balance;
+}
+.team-preview {
+  padding: 1rem 1.25rem;
+  background: #f3f5ff;
+  border-left: 3px solid #3132fe;
+  border-radius: .4rem;
+  font-size: .9rem;
+  margin-bottom: 1.5rem;
+}
+.team-preview p { margin: .35rem 0; }
+.team-signup a:not(.btn) { color: #000096; font-weight: 650; text-decoration: underline; }
+.team-signup fieldset h2 { color: #000096; font-size: 1.12rem; font-weight: 800; }
+.team-signup fieldset h2:not(:first-child) { border-top: 1px solid #ddddef; padding-top: 1.3rem; margin-top: .5rem; }
+.team-signup .league-field { color: #191949; font-size: .875rem; }
+.league-site .team-signup .input {
+  color: #141439;
+  background: white;
+  border: 1px solid #9292ad;
+  border-radius: .45rem;
+  min-height: 46px;
+  font-size: 1rem;
+}
+.team-signup .input::placeholder { color: #63637c; }
+.league-site .team-signup .btn {
+  color: white;
+  background: #000096;
+  border: none;
+  border-radius: 2rem;
+  justify-content: center;
+  width: 100%;
+  white-space: normal;
+  text-align: center;
+  min-height: 48px;
+}
+.league-site .team-signup .btn:disabled { background: #e8eaf4; color: #414162; opacity: 1; }
+.league-site .team-signup :focus-visible { outline: 2px solid #3030dd; outline-offset: 3px; }
+.team-signup .field-error { color: #951337; }
+.team-signup footer { margin-top: 1.5rem; text-align: center; font-size: .875rem; }
