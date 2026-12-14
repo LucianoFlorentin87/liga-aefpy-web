@@ -33,7 +33,7 @@ export function FanRegisterForm() {
       </div>
       <div>
         <label className="field-label" htmlFor="password">
-          Contraseña
+          Contraseña <span>(mínimo 8 caracteres)</span>
         </label>
         <PasswordInput id="password" name="password" autoComplete="new-password" required minLength={8} />
       </div>

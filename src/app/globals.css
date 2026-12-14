@@ -1852,3 +1852,107 @@ table.data-table tbody tr:hover {
   .highlight-banner:hover svg { transform: rotate(0) scale(1.05); }
   .highlight-banner:hover .highlight-copy > span:last-child { transform: translateX(.35rem); }
 }
+.registration-closed {
+  background: #fff;
+  color: #000096;
+  text-align: center;
+  padding: clamp(2rem, 5vw, 4.5rem) 1rem 2rem;
+  overflow-wrap: anywhere;
+}
+.registration-closed img { margin: 0 auto .75rem; }
+.registration-closed .closed-season {
+  font-size: .8rem;
+  font-weight: 800;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+}
+.registration-closed h1 {
+  margin: .8rem auto 1rem;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.registration-closed .closed-message {
+  max-width: 29rem;
+  margin: auto;
+  line-height: 1.6;
+  color: #414162;
+  text-wrap: pretty;
+}
+.registration-closed .closed-panel {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1.6rem;
+  padding: .85rem 1.6rem;
+  border-radius: 2rem;
+  background: #000096;
+  color: white;
+  font-weight: 700;
+}
+.registration-closed .closed-panel:hover { background: #3030dd; }
+.registration-closed nav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: clamp(.8rem, 3vw, 2rem);
+  max-width: 33rem;
+  margin: 2.25rem auto 0;
+  border-top: 1px solid #ddddef;
+  padding-top: .75rem;
+}
+.registration-closed nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 650;
+  font-size: .875rem;
+}
+.registration-closed nav a:hover { text-decoration: underline; }
+.league-site .registration-closed a:focus-visible { outline: 3px solid #000096; outline-offset: 4px; }
+
+.fan-signup {
+  color-scheme: light;
+  background: white;
+  color: #414162;
+  padding: clamp(1.6rem, 3vw, 3rem) 1rem;
+}
+.fan-signup > div { max-width: 30rem; margin: auto; }
+.fan-signup h1 {
+  text-align: center;
+  color: #000096;
+  font-size: clamp(1.65rem, 5vw, 2.25rem);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.fan-signup > div > p { text-align: center; margin-top: .65rem; font-size: .95rem; }
+.fan-signup form { margin: 1.5rem 0 1rem; gap: .9rem; }
+.fan-signup .field-label { display: block; color: #191949; margin-bottom: .35rem; font-weight: 700; }
+.fan-signup .field-label span { color: #555574; font-weight: 400; }
+.league-site .fan-signup .input {
+  background: #fff;
+  color: #141439;
+  border: 1px solid #9292ad;
+  border-radius: .45rem;
+  font-size: 1rem;
+  min-height: 46px;
+}
+.fan-signup button[type="button"] { color: #494970; min-width: 44px; justify-content: center; }
+.fan-signup .auth-form-error { background: #fff1f4; color: #951337; }
+.league-site .fan-signup button[type="submit"] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  background: #000096;
+  color: white;
+  border: none;
+  border-radius: 2rem;
+}
+.league-site .fan-signup button[type="submit"]:hover { background: #3030dd; }
+.fan-signup a { color: #000096; font-weight: 700; text-decoration: underline; }
+.league-site .fan-signup :is(a, button, input):focus-visible { outline: 2px solid #3030dd; outline-offset: 2px; }
