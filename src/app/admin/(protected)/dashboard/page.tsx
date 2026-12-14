@@ -81,9 +81,24 @@ export default async function DashboardPage() {
         <p className="text-sm text-[var(--color-gray-500)]">Tu liga, de un vistazo. Gestioná equipos, resultados y próximas fechas.</p>
       </div>
 
-      <div className="admin-season-strip"><div><span>Competición actual</span><h2>{season.name}</h2><div className="admin-progress"><progress value={playedMatches} max={matches || 1} aria-label="Progreso de partidos finalizados" /><span>{playedMatches} de {matches} partidos finalizados</span></div></div><strong>{season.status === "INSCRIPCION" ? "Inscripciones" : "En curso"}</strong>{can(session.role, "temporadas") ? <Link href="/admin/ligas">Gestionar liga ↗</Link> : <Link href="/">Ver competición ↗</Link>}</div>
+      <div className="admin-season-strip">
+        <div>
+          <span>Competición actual</span>
+          <h2>{season.name}</h2>
+          <div className="admin-progress">
+            {matches ? (
+              <>
+                <progress value={playedMatches} max={matches} aria-label="Progreso de partidos finalizados" />
+                <span>{playedMatches} de {matches} partidos finalizados</span>
+              </>
+            ) : <span>Todavía no hay partidos cargados.</span>}
+          </div>
+        </div>
+        <strong>{season.status === "INSCRIPCION" ? "Inscripciones" : "En curso"}</strong>
+        {can(session.role, "temporadas") ? <Link href="/admin/ligas">Gestionar liga ↗</Link> : <Link href="/">Ver competición ↗</Link>}
+      </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+      <div className={`admin-metrics grid grid-cols-2 gap-3 ${cards.length === 9 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
         {cards.map((c) => (
           <StatCard key={c.label} label={c.label} value={c.value} />
         ))}
@@ -108,7 +123,7 @@ export default async function DashboardPage() {
         ) : (
           <ul className="flex flex-col divide-y divide-[var(--color-gray-100)]">
             {recentActivity.map((entry) => (
-              <li key={entry.id} className="flex items-center justify-between gap-4 py-2.5 text-sm">
+              <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
                 <span className="text-[var(--color-gray-800)]">{entry.message}</span>
                 <span className="shrink-0 text-xs text-[var(--color-gray-500)]">
                   {new Intl.DateTimeFormat("es-PY", { dateStyle: "short", timeStyle: "short" }).format(entry.createdAt)}

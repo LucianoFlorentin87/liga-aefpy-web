@@ -114,7 +114,7 @@ export function EfhubCardPicker({
               handleSearch();
             }
           }}
-          placeholder="Buscar por nombre en eFHUB…"
+          placeholder="Nombre del jugador"
           className="input"
         />
         <button type="button" onClick={handleSearch} disabled={loading} className="btn btn-outline shrink-0">
