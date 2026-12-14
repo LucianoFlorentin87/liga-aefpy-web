@@ -17,7 +17,7 @@ export default async function RegistrationsPage() {
   });
   return <div className="admin-page-stack">
     <header className="admin-page-heading"><p className="arena-overline">{season.name}</p><h1>Inscripciones.</h1><p>Revisá los equipos y vinculá a cada delegado con su panel.</p></header>
-    <div className="admin-season-strip"><div><span>Formulario para compartir</span><h2 className="break-all">/inscripcion/{season.slug}</h2></div><Link href={"/inscripcion/" + season.slug}>Abrir formulario ↗</Link></div>
+    <div className="admin-season-strip"><div><span>Formulario para compartir</span><h2 className="break-all">/inscripcion/{season.slug}</h2></div><Link href={"/inscripcion/" + season.slug}>Abrir formulario</Link></div>
     <div className="flex flex-wrap gap-3 text-sm">{[["PENDIENTE", "Pendientes"], ["APROBADA", "Aprobadas con equipo"], ["RECHAZADA", "Rechazadas"]].map(([key, label]) => <span key={key} className="badge badge-gray">{label}: {requests.filter(item => item.status === key && (key !== "APROBADA" || item.teamId)).length}</span>)}<span className="badge badge-gray">Equipos eliminados: {requests.filter(item => item.status === "APROBADA" && !item.teamId).length}</span></div>
     {!requests.length && <div className="card p-8"><h2 className="section-title">Sin solicitudes todavía</h2><p className="mt-2 text-sm text-[var(--color-gray-500)]">Las inscripciones aparecerán aquí cuando se envíe el formulario público.</p></div>}
     <div className="grid gap-5 xl:grid-cols-2">{requests.map(request => <article key={request.id} className="card p-5">

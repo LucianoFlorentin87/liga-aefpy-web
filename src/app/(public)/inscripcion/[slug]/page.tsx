@@ -29,7 +29,7 @@ export default async function RegistrationPage({ params }: { params: Promise<{ s
         <p className="closed-season">{season.name}</p>
         <h1 id="registration-title">Inscripciones cerradas</h1>
         <p className="closed-message">Si ya inscribiste a tu equipo, ingresá al panel del delegado para consultar el estado de tu solicitud.</p>
-        <Link className="closed-panel" href="/admin/login">Ingresar al panel <span aria-hidden="true">→</span></Link>
+        <Link className="closed-panel" href="/admin/login">Ingresar al panel</Link>
         <nav aria-label="Más información de la liga">
           <Link href="/equipos">Ver equipos</Link>
           <Link href="/fixture">Ver fixture</Link>
