@@ -62,10 +62,10 @@ export function MobileMenuButton({ voter }: { voter: AccountVoterIdentity | null
 
       {open && (
         <div id={menuId} className="league-mobile-menu absolute inset-x-0 top-full z-40 border-t border-[var(--color-gray-200)] bg-[var(--color-surface)] shadow-lg">
-          <nav aria-label="Navegación principal móvil" className="container-page flex flex-col py-2">
+          <nav aria-label="Navegación principal móvil" className="container-page grid grid-cols-2 gap-x-2 py-2">
             {MOBILE_NAV_GROUPS.map((entry) =>
               "items" in entry ? (
-                <div key={entry.label} className="py-1">
+                <div key={entry.label} className="col-span-full py-1">
                   <p className="px-2 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-[var(--color-gray-500)]">
                     {entry.label}
                   </p>
@@ -89,7 +89,7 @@ export function MobileMenuButton({ voter }: { voter: AccountVoterIdentity | null
                   href={entry.href}
                   onClick={() => setOpen(false)}
                   aria-current={isActive(pathname, entry.href) ? "page" : undefined}
-                  className={`rounded-lg px-2 py-3 text-[0.95rem] font-medium hover:bg-[var(--color-gray-50)] ${
+                  className={`${entry.href === "/reglamento" && !voter ? "" : "col-span-full"} rounded-lg px-2 py-3 text-[0.95rem] font-medium hover:bg-[var(--color-gray-50)] ${
                     isActive(pathname, entry.href) ? "text-[var(--color-red-accent)]" : "text-[var(--color-gray-900)]"
                   }`}
                 >
@@ -98,7 +98,16 @@ export function MobileMenuButton({ voter }: { voter: AccountVoterIdentity | null
               ),
             )}
 
-            <div className="mt-1 flex flex-col border-t border-[var(--color-gray-100)] pt-1">
+            {!voter && (
+              <Link
+                href="/cuenta/login"
+                onClick={() => setOpen(false)}
+                className="rounded-lg px-2 text-[var(--color-gray-900)] hover:bg-[var(--color-gray-50)]"
+              >
+                Ingresar
+              </Link>
+            )}
+            <div className="col-span-full mt-1 flex flex-col border-t border-[var(--color-gray-100)] pt-1">
               {voter ? (
                 <>
                   <span className="px-2 py-2 text-[0.85rem] font-semibold text-[var(--color-gray-500)]">
@@ -116,22 +125,13 @@ export function MobileMenuButton({ voter }: { voter: AccountVoterIdentity | null
                   </form>
                 </>
               ) : (
-                <>
-                  <Link
-                    href="/cuenta/login"
-                    onClick={() => setOpen(false)}
-                    className="rounded-lg px-2 py-3 text-[0.95rem] font-medium text-[var(--color-gray-900)] hover:bg-[var(--color-gray-50)]"
-                  >
-                    Ingresar
-                  </Link>
-                  <Link
-                    href="/cuenta/registro"
-                    onClick={() => setOpen(false)}
-                    className="rounded-lg px-2 py-3 text-[0.95rem] font-bold text-[var(--color-red-accent)] hover:bg-[var(--color-gray-50)]"
-                  >
-                    Registrarme
-                  </Link>
-                </>
+                <Link
+                  href="/cuenta/registro"
+                  onClick={() => setOpen(false)}
+                  className="rounded-lg px-2 py-3 text-[0.95rem] font-bold text-[var(--color-red-accent)] hover:bg-[var(--color-gray-50)]"
+                >
+                  Registrarme
+                </Link>
               )}
               <Link
                 href="/admin"
