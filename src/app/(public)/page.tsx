@@ -37,7 +37,7 @@ export default async function HomePage() {
 
   return (
     <div className="league-home">
-      {season.status === "INSCRIPCION" && <div className="bg-[var(--color-surface)] border-b border-[var(--color-gray-200)]"><div className="container-page flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="arena-overline">{registrationIsOpen(season) ? "Inscripciones abiertas" : "Inscripciones en revisión"}</p><strong className="text-sm">{season.name}</strong></div><Link href={"/inscripcion/" + season.slug} className="arena-section-link">Inscribí tu equipo ↗</Link></div></div>}
+      {season.status === "INSCRIPCION" && <div className="arena-registration-strip"><div className="container-page flex flex-wrap items-center justify-between gap-3 py-4"><div><p className="arena-overline">{registrationIsOpen(season) ? "Inscripciones abiertas" : "Inscripciones en revisión"}</p><strong className="text-sm">{season.name}</strong></div><Link href={"/inscripcion/" + season.slug} className="arena-section-link">Inscribí tu equipo ↗</Link></div></div>}
       <section className="arena-hero">
         <FootballPitch className="arena-pitch" />
         <div className="container-page arena-hero-grid">

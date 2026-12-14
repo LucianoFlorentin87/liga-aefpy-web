@@ -513,6 +513,15 @@ table.data-table tbody tr:hover {
 .arena-section { padding-top:3.5rem; padding-bottom:3.5rem; }
 .arena-schedule { padding:2.5rem 0; border-bottom:1px solid var(--color-gray-200); background:var(--color-surface); }
 .arena-section-heading { display:flex; justify-content:space-between; align-items:end; flex-wrap:wrap; gap:1rem; margin-bottom:1.75rem; }
+.arena-registration-strip {
+  background: #ff0082;
+  color: #000;
+  --color-red-accent: #000;
+  --color-navy-900: #000;
+  --color-gray-300: currentColor;
+}
+.arena-registration-strip a:hover { text-decoration: underline; }
+.league-site .arena-registration-strip a:focus-visible { outline-color: #000; }
 .arena-overline { display:block; color:var(--color-red-accent); text-transform:uppercase; font-size:.6rem; font-weight:800; letter-spacing:.16em; }
 .arena-section-heading h2 { font-size:clamp(1.75rem,3vw,2.7rem); font-weight:900; letter-spacing:-.055em; line-height:1.15; margin-top:.45rem; color:var(--color-navy-900); }
 .arena-section-link { display:inline-flex; min-height:44px; align-items:center; gap:1rem; font-size:.73rem; font-weight:700; color:var(--color-navy-900); border-bottom:1px solid var(--color-gray-300); }
