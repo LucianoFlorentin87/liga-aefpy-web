@@ -33,7 +33,7 @@ export function Logo({
         alt={withWordmark ? "" : name}
         width={size}
         height={size}
-        className="shrink-0 rounded-lg"
+        className="shrink-0 league-crest"
         priority
       />
       {withWordmark && (

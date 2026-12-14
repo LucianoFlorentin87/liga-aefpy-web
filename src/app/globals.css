@@ -1657,17 +1657,63 @@ table.data-table tbody tr:hover {
   padding-block: 0;
 }
 .arena-cover .arena-intro { position: relative; z-index: 1; padding-block: clamp(2rem,4vw,4rem); }
-.arena-hero-art { position: relative; align-self: stretch; min-height: min(43vw, 38rem); }
-.arena-hero-art img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center 24%;
-  mask-image: linear-gradient(90deg, transparent, black 12%, black 94%, transparent);
+
+.arena-identity {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: .35rem .6rem;
+  margin-bottom: 1rem;
 }
+.arena-identity img { grid-row: span 2; width: clamp(4rem, 7vw, 7rem); }
+.arena-identity img, .league-crest {
+  clip-path: polygon(16% 18%, 28% 13%, 27.5% 11%, 34% 8%, 34% 7%, 43% 5%, 53% 5%, 61% 6%, 68% 8%, 75% 11%, 74% 14%, 85.5% 18%, 85.5% 65%, 85% 70%, 83% 75%, 80% 80%, 76% 84%, 73% 87.5%, 66% 87%, 58% 92%, 51% 95.5%, 45% 92%, 38% 92.5%, 32% 90%, 25% 84%, 21% 79%, 18% 73%, 16% 65%);
+}
+.arena-cover .arena-identity .arena-kicker { align-self: end; color: white; }
+.arena-cover .arena-identity .arena-edition { align-self: start; margin: 0; }
+.arena-cover { overflow: hidden; }
 .arena-cover .arena-description { color: #e3e7ff; }
+.arena-hero-art {
+  position: relative;
+  isolation: isolate;
+  margin-inline: -5% clamp(-12%, 39rem - 50vw, 0rem);
+  align-self: end;
+  padding-top: 1.5rem;
+}
+.arena-cover::before, .arena-cover .arena-hero-grid::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+}
+.arena-cover::before {
+  inset: -8px;
+  filter: blur(clamp(2px, .32vw, 6px));
+  opacity: .78;
+  background:
+    linear-gradient(0deg, #000096 0%, transparent 16%),
+    linear-gradient(145deg, transparent 15%, #00dcff 15% 16%, transparent 16% 18%, #ff007a 18% 22%, transparent 22% 46%, #00dcff 46% 47%, transparent 47% 49%, #ff007a 49% 53%, transparent 53% 56%, #ffff00 56% 57%, transparent 57% 74%, #00dcff 74% 75%, transparent 75% 76%, #ff007a 76% 81%, transparent 81% 86%, #ffff00 86% 87.4%, transparent 87.4%),
+    repeating-linear-gradient(145deg, transparent 0 104px, #4141ff99 105px 107px),
+    radial-gradient(ellipse at 73% 55%, #3939ff, transparent 64%);
+  mask-image: linear-gradient(90deg, #0007, #0001 12% 37%, black 63%, #0009 83%, black);
+}
+.arena-cover .arena-hero-grid::before {
+  opacity: .45;
+  inset: 0 calc(50% - 50vw);
+  background: radial-gradient(circle, #ff32bf 1px, transparent 1.6px) 0 0 / 6px 6px;
+  mask-image: linear-gradient(145deg, transparent 37%, #000a 45%, transparent 46% 69%, #0009 74%, transparent 75%);
+}
+@media (max-width: 48rem) {
+  .arena-cover::before {
+    mask-image: linear-gradient(155deg, #0002 15%, #0001 45%, black 68%);
+  }
+  .arena-cover .arena-hero-grid::before { opacity: .35; }
+}
+.arena-hero-art img {
+  width: 100%;
+  height: auto;
+  mask-image: linear-gradient(black 88%, transparent);
+}
 .arena-cover .arena-headline { font-size: clamp(3rem, 8.1vw, 7.6rem); }
 .arena-cover .arena-bottomline { position: relative; color: #e3e7ff; }
 .arena-spotlight .arena-leader-team > :first-child {
@@ -1740,8 +1786,7 @@ table.data-table tbody tr:hover {
   .arena-cover .arena-headline { font-size: clamp(3rem,17vw,5rem); }
   .arena-cover .arena-edition, .arena-cover .arena-description, .arena-cover .arena-actions { margin-top: 1rem; }
   .arena-cover .arena-actions { gap: .65rem; }
-  .arena-hero-art { margin-inline: -1rem; height: min(91vw,26rem); }
-  .arena-hero-art img { mask-image: linear-gradient(transparent, black 13%, black 92%, transparent); object-position: center 16%; }
+  .arena-hero-art { margin-inline: -1rem; padding-top: 1rem; }
   .arena-cover .arena-bottomline { justify-content: center; padding-block: .95rem; }
   .arena-cover .arena-bottomline > span:first-child { display: none; }
   .highlight-banner { min-height: 13rem; }

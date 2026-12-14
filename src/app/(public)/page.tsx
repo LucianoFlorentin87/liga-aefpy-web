@@ -56,8 +56,11 @@ export default async function HomePage() {
 
         <div className="container-page arena-hero-grid">
           <div className="league-enter arena-intro">
-            <p className="arena-kicker"><span /> {settings?.orgTagline || "Asociación de Efootball Paraguay"}</p>
-            <p className="arena-edition">{settings?.orgName || "Liga AEFPY"} / {season.name}</p>
+            <div className="arena-identity">
+              <Image src="/logo-liga-aefpy.png" alt="" width={96} height={96} />
+              <p className="arena-kicker">{settings?.orgTagline || "Asociación de Efootball Paraguay"}</p>
+              <p className="arena-edition">{settings?.orgName || "Liga AEFPY"} / {season.name}</p>
+            </div>
             <h1 className="arena-headline">La liga.<br /><em>Tu juego.</em></h1>
             <p className="arena-description">{settings?.heroSubtitle || "Cada fecha cuenta. Seguí los partidos, los protagonistas y la carrera por el título."}</p>
             <nav aria-label="Accesos rápidos del torneo" className="arena-actions">
@@ -66,7 +69,7 @@ export default async function HomePage() {
             </nav>
           </div>
           <div className="arena-hero-art">
-            <Image src="/liga-portada.webp" alt="" width={1254} height={1254} sizes="(max-width: 768px) 100vw, 52vw" preload />
+            <Image src="/duelo-aefpy.webp" alt="" width={1536} height={1024} sizes="(max-width: 768px) 100vw, 61vw" preload />
           </div>
         </div>
         <div className="container-page arena-bottomline">
