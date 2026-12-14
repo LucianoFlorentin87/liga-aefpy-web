@@ -1,4 +1,5 @@
-import { FootballPitch } from "@/components/FootballPitch";
+import Image from "next/image";
+import { LeagueHighlights } from "@/components/LeagueHighlights";
 import { registrationIsOpen } from "@/lib/league-validation";
 import Link from "next/link";
 import { prisma, getCurrentSeason } from "@/lib/db";
@@ -27,7 +28,7 @@ export default async function HomePage() {
     prisma.news.findMany({
       orderBy: { publishedAt: "desc" },
       take: 3,
-      select: { id: true, publishedAt: true, sourceName: true, title: true },
+      select: { id: true, publishedAt: true, sourceName: true, title: true, imageUrl: true },
     }),
   ]);
   const season = await getCurrentSeason();
@@ -51,8 +52,8 @@ export default async function HomePage() {
           </div>
         </div>
       )}
-      <section className="arena-hero">
-        <FootballPitch className="arena-pitch" />
+      <section className="arena-hero arena-cover">
+
         <div className="container-page arena-hero-grid">
           <div className="league-enter arena-intro">
             <p className="arena-kicker"><span /> {settings?.orgTagline || "Asociación de Efootball Paraguay"}</p>
@@ -64,7 +65,9 @@ export default async function HomePage() {
               <Link className="arena-text-link" href="/resultados">Ver resultados</Link>
             </nav>
           </div>
-          <div className="league-enter league-enter-delayed arena-match-wrap"><NextMatchCard match={nextMatch} /></div>
+          <div className="arena-hero-art">
+            <Image src="/liga-portada.webp" alt="" width={1254} height={1254} sizes="(max-width: 768px) 100vw, 52vw" preload />
+          </div>
         </div>
         <div className="container-page arena-bottomline">
           <span>Competición. Comunidad. eFootball.</span>
@@ -82,19 +85,29 @@ export default async function HomePage() {
       <section className="container-page arena-section arena-spotlight">
         <div className="arena-section-heading"><div><p className="arena-overline">{ranked ? "La pelea por el título" : "La liga se prepara"}</p><h2>{ranked ? "Arriba de todos." : "Equipos participantes."}</h2></div><Link href={ranked ? "/posiciones" : "/equipos"} className="arena-section-link">{ranked ? "Clasificación completa" : "Ver todos los equipos"}</Link></div>
         {!ranked && <p className="mb-6 text-sm text-[var(--color-gray-500)]">Todavía no hay clasificación deportiva. Los puestos y el líder se mostrarán cuando la liga esté en curso y haya resultados registrados.</p>}
-        {!ranked && teams.length > 0 && <ul className="arena-podium" aria-label="Equipos participantes, sin clasificación">{teams.slice(0, 3).map(team => <li key={team.id} className="arena-leader"><Link href={"/equipos/" + team.id}><span className="arena-leader-label">Equipo participante</span><div className="arena-leader-team"><TeamCrest name={team.name} shortName={team.shortName} logoUrl={team.logoUrl} size={64} /><h3>{team.name}</h3></div></Link></li>)}</ul>}
+        {!ranked && teams.length > 0 && <ul className="arena-podium" aria-label="Equipos participantes, sin clasificación">{teams.slice(0, 3).map(team => <li key={team.id} className="arena-leader"><Link href={"/equipos/" + team.id}><span className="arena-leader-label">Equipo participante</span><div className="arena-leader-team"><TeamCrest name={team.name} shortName={team.shortName} logoUrl={team.logoUrl} size={108} /><h3>{team.name}</h3></div></Link></li>)}</ul>}
         {ranked && leaders.length > 0 && <ol className="arena-podium" aria-label="Primeros puestos de la clasificación">
           {leaders.map((team, index) => <li key={team.teamId} className={index === 0 ? "arena-leader arena-leader-first" : "arena-leader"}>
             <Link href={"/equipos/" + team.teamId}>
               <span className="arena-rank" aria-hidden="true">0{index + 1}</span>
               <span className="arena-leader-label">{index === 0 ? "Líder del torneo" : "Puesto " + (index + 1)}</span>
-              <div className="arena-leader-team"><TeamCrest name={team.teamName} shortName={team.teamShortName} logoUrl={team.logoUrl} size={64} /><h3>{team.teamName}</h3></div>
+              <div className="arena-leader-team"><TeamCrest name={team.teamName} shortName={team.teamShortName} logoUrl={team.logoUrl} size={108} /><h3>{team.teamName}</h3></div>
               <div className="arena-leader-stats"><span><b>{team.pts}</b> PTS</span><span>{team.pj} PJ <i aria-hidden="true">/</i> {team.dg > 0 ? "+" : ""}{team.dg} DG</span></div>
             </Link>
           </li>)}
         </ol>}
       </section>
-      <div className="container-page arena-section arena-data-grid"><WidgetCard title="Últimos resultados" href="/resultados" ariaLabel="Ver todos los resultados"><ResultsList matches={recentResults} /></WidgetCard><StandingsWidget rows={standings} limit={10} ranked={ranked} /></div>
+      <div className="container-page arena-section arena-data-grid">
+        <div className="arena-score-column">
+          <WidgetCard title="Últimos resultados" href="/resultados" ariaLabel="Ver todos los resultados">
+            {recentResults.length ? <ResultsList matches={recentResults} /> : (
+              <p className="text-sm leading-relaxed">Los resultados aparecerán acá cuando termine el primer partido.</p>
+            )}
+          </WidgetCard>
+          {(!recentResults.length || nextMatch) && <NextMatchCard match={nextMatch} />}
+        </div>
+        <StandingsWidget rows={standings} limit={10} ranked={ranked} />
+      </div>
 
       {scorers.length > 0 && <section className="arena-scorers-section">
         <div className="container-page arena-section">
@@ -109,24 +122,12 @@ export default async function HomePage() {
         </div>
       </section>}
 
-      {news.length > 0 && (
-        <section className="arena-news arena-section" aria-labelledby="news-title">
-          <h2 id="news-title">Noticias</h2>
-          <ul>
-            {news.map(item => (
-              <li key={item.id}>
-                <Link href={"/noticias/" + item.id}>
-                  <time dateTime={item.publishedAt.toISOString()}>{formatDateShort(item.publishedAt)}</time>
-                  <span>{item.sourceName || "Liga AEFPY"}</span>
-                  <strong>{item.title}</strong>
-                  <i aria-hidden="true">→</i>
-                </Link>
-              </li>
-            ))}
-          </ul>
-          <Link href="/noticias" className="arena-section-link">Más noticias</Link>
-        </section>
-      )}
+      <LeagueHighlights news={news.map(item => ({
+        href: "/noticias/" + item.id,
+        title: item.title,
+        label: (item.sourceName || "Liga AEFPY") + " · " + formatDateShort(item.publishedAt),
+        image: item.imageUrl,
+      }))} />
 
       {primaryVideo && <section className="container-page arena-section arena-videos">
         <div className="arena-section-heading"><div><p className="arena-overline">Dentro de la cancha</p><h2>Volvé a vivirlo.</h2></div><Link href="/videos" className="arena-section-link">Todos los videos</Link></div>

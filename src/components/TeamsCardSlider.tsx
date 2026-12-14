@@ -34,7 +34,7 @@ export function TeamsCardSlider({ teams }: { teams: TeamLite[] }) {
               title={team.name}
               className="league-team-card flex w-36 shrink-0 snap-start flex-col items-center gap-3 rounded-xl border border-[var(--color-gray-200)] bg-gradient-to-br from-[var(--color-surface)] to-[var(--color-gray-100)] p-4 text-center shadow-sm hover:border-[var(--color-red-500)]"
             >
-              <TeamCrest name={team.name} shortName={team.shortName} logoUrl={team.logoUrl} size={56} />
+              <TeamCrest name={team.name} shortName={team.shortName} logoUrl={team.logoUrl} size={72} />
               <span className="line-clamp-2 text-xs font-extrabold uppercase leading-tight text-[var(--color-navy-900)]">
                 {team.name}
               </span>
