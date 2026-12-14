@@ -5,9 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PUBLIC_NAV_GROUPS, type PublicNavLink } from "@/components/PublicNav";
 
-const LINK_CLASSES = "rounded-lg px-2.5 py-2 text-[0.8rem] font-semibold text-white/75 hover:bg-white/10 hover:text-white";
-const ACTIVE_LINK_CLASSES = "rounded-lg px-2.5 py-2 text-[0.8rem] font-semibold bg-white/10 text-white";
-
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(href + "/");
 }
@@ -39,7 +36,7 @@ function NavGroup({ label, items, pathname }: { label: string; items: PublicNavL
         aria-haspopup="true"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className={`flex items-center gap-1 ${groupActive ? ACTIVE_LINK_CLASSES : LINK_CLASSES}`}
+        data-active={groupActive}
       >
         {label}
         <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`transition-transform ${open ? "rotate-180" : ""}`}>
@@ -77,7 +74,7 @@ export function PublicNavMenu() {
   const pathname = usePathname();
 
   return (
-    <nav className="hidden xl:flex items-center gap-1">
+    <nav className="league-nav hidden xl:flex">
       {PUBLIC_NAV_GROUPS.map((entry) =>
         "items" in entry ? (
           <NavGroup key={entry.label} label={entry.label} items={entry.items} pathname={pathname} />
@@ -86,7 +83,6 @@ export function PublicNavMenu() {
             key={entry.href}
             href={entry.href}
             aria-current={isActive(pathname, entry.href) ? "page" : undefined}
-            className={isActive(pathname, entry.href) ? ACTIVE_LINK_CLASSES : LINK_CLASSES}
           >
             {entry.label}
           </Link>

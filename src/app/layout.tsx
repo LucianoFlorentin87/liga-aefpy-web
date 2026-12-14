@@ -36,12 +36,11 @@ export const metadata: Metadata = {
 // <head>, antes del primer paint — ver ThemeToggle.tsx para el botón que
 // lo cambia y lo guarda.
 const themeInitScript = `
+var theme = "dark";
 try {
-  var stored = localStorage.getItem("theme");
-  if (stored === "light" || stored === "dark") {
-    document.documentElement.setAttribute("data-theme", stored);
-  }
-} catch (e) {}
+  if (localStorage.getItem("theme") === "light") theme = "light";
+} catch {}
+document.documentElement.setAttribute("data-theme", theme);
 `;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

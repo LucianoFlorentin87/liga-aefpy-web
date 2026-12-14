@@ -21,7 +21,7 @@ export async function InfoBar() {
   const WeatherIcon = weather ? WEATHER_ICON[weather.icon] : null;
 
   return (
-    <div className="border-b border-white/10 bg-[var(--color-navy-950)]">
+    <div className="border-b border-white/10 bg-black">
       <div className="mx-auto flex max-w-[82rem] items-center justify-end gap-3 px-3 py-1.5 text-[0.72rem] font-semibold text-white/60 sm:gap-4 sm:px-4">
         <span className="flex shrink-0 items-center gap-1.5 whitespace-nowrap">
           <FaLocationDot className="shrink-0" />

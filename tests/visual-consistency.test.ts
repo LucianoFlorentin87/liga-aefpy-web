@@ -7,8 +7,8 @@ const root = "src/";
 
 test("AEFPY primary buttons share one official admin style", () => {
   const css = read(root + "app/globals.css");
-  assert.match(css, /\.admin-arena \.btn-primary\s*\{[^}]*#d1ff3b/i);
-  assert.match(css, /\.admin-arena \.btn-primary:hover\s*\{[^}]*#e0ff82/i);
+  assert.match(css, /\.admin-arena \.btn-primary\s*\{[^}]*background:\s*#ffff00/i);
+  assert.match(css, /\.admin-arena \.btn-primary:hover\s*\{[^}]*background:\s*#fff066/i);
   const form = read(root + "app/admin/(protected)/reglamento/RegulationUploadForm.tsx");
   assert.match(form, /className="btn btn-primary"/);
   assert.match(form, /className="input"/);
@@ -36,6 +36,10 @@ test("delegate inbox uses supported button and status styles", () => {
 
 test("public header uses AEFPY accent, not legacy red action", () => {
   const header = read(root + "components/PublicHeader.tsx");
-  assert.match(header, /bg-\[var\(--arena-accent\)\]/);
+  const css = read(root + "app/globals.css");
+  assert.match(header, /href="\/cuenta\/registro"\s+className="league-account-action"/);
+  assert.match(css, /\.league-header\s*\{[^}]*--pink:\s*#ff0082/i);
+  assert.match(css, /\.league-account-action:last-child[^{]*\{[^}]*background:\s*var\(--pink\)/);
+  assert.match(css, /\.league-nav \[aria-current\][^{]*\{[^}]*background:\s*#ffff00/i);
   assert.doesNotMatch(header, /bg-\[var\(--color-red-600\)\]/);
 });
