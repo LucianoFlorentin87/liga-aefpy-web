@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { PUBLIC_NAV_GROUPS } from "@/components/PublicNav";
+import { MOBILE_NAV_GROUPS } from "@/components/PublicNav";
 import { logoutFanAction } from "@/app/(public)/(with-crests)/cuenta/actions";
 import { logoutAction as logoutStaffAction } from "@/app/admin/actions";
 import type { AccountVoterIdentity } from "@/lib/voter";
@@ -63,7 +63,7 @@ export function MobileMenuButton({ voter }: { voter: AccountVoterIdentity | null
       {open && (
         <div id={menuId} className="league-mobile-menu absolute inset-x-0 top-full z-40 border-t border-[var(--color-gray-200)] bg-[var(--color-surface)] shadow-lg">
           <nav aria-label="Navegación principal móvil" className="container-page flex flex-col py-2">
-            {PUBLIC_NAV_GROUPS.map((entry) =>
+            {MOBILE_NAV_GROUPS.map((entry) =>
               "items" in entry ? (
                 <div key={entry.label} className="py-1">
                   <p className="px-2 pb-1 text-[0.7rem] font-bold uppercase tracking-wide text-[var(--color-gray-500)]">

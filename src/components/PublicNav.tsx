@@ -8,30 +8,38 @@
 export type PublicNavLink = { href: string; label: string };
 export type PublicNavEntry = PublicNavLink | { label: string; items: PublicNavLink[] };
 
-export const PUBLIC_NAV_GROUPS: PublicNavEntry[] = [
-  { href: "/", label: "Inicio" },
-  {
-    label: "Competición",
-    items: [
-      { href: "/fixture", label: "Fixture" },
-      { href: "/inscripcion", label: "Inscripción" },
-      { href: "/historico", label: "Histórico de ligas" },
-      { href: "/resultados", label: "Resultados" },
-      { href: "/posiciones", label: "Posiciones" },
-      { href: "/goleadores", label: "Goleadores" },
-      { href: "/disciplina", label: "Disciplina" },
-    ],
-  },
-  { href: "/equipos", label: "Equipos" },
-  {
-    label: "Contenido",
-    items: [
-      { href: "/videos", label: "Videos" },
-      { href: "/noticias", label: "Noticias" },
-    ],
-  },
-  { href: "/reglamento", label: "Reglamento" },
-];
+const teams = { href: "/equipos", label: "Equipos" };
+
+function navGroups(mobile: boolean): PublicNavEntry[] {
+  return [
+    { href: "/", label: "Inicio" },
+    {
+      label: "Competición",
+      items: [
+        { href: "/fixture", label: "Fixture" },
+        { href: "/inscripcion", label: "Inscripción" },
+        { href: "/historico", label: "Histórico de ligas" },
+        { href: "/resultados", label: "Resultados" },
+        { href: "/posiciones", label: "Posiciones" },
+        { href: "/goleadores", label: "Goleadores" },
+        { href: "/disciplina", label: "Disciplina" },
+        ...(mobile ? [teams] : []),
+      ],
+    },
+    ...(mobile ? [] : [teams]),
+    {
+      label: "Contenido",
+      items: [
+        { href: "/videos", label: "Videos" },
+        { href: "/noticias", label: "Noticias" },
+      ],
+    },
+    { href: "/reglamento", label: "Reglamento" },
+  ];
+}
+
+export const PUBLIC_NAV_GROUPS = navGroups(false);
+export const MOBILE_NAV_GROUPS = navGroups(true);
 
 /** Todas las páginas en una sola lista (sin agrupar) — para el footer, donde
  *  mostrar un mapa completo del sitio es lo esperado, a diferencia del nav
