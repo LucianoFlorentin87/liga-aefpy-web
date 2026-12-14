@@ -2169,3 +2169,131 @@ table.data-table tbody tr:hover {
   .auth-match .auth-main::before { display: none; }
   .auth-match .auth-description { margin-bottom: 1rem; }
 }
+/* Jornada en portada */
+.league-home .match-spotlight {
+  background: #fff;
+  color: #000096;
+  padding-block: 1.25rem;
+  border-bottom: 4px solid #ffff00;
+}
+.league-home .match-spotlight .arena-section-link { --detail-color: #000096; --detail-ink: #ffff00; }
+.match-spotlight > div {
+  display: grid;
+  grid-template-columns: 1fr 4fr 1fr;
+  align-items: center;
+  gap: 1rem;
+}
+.match-spotlight h2 {
+  font: 900 1.25rem/1.25 var(--font-stencil), sans-serif;
+  text-transform: uppercase;
+}
+.match-spotlight h2 span, .match-clock span {
+  display: block;
+  font: 800 .78rem/1.6 system-ui, sans-serif;
+  letter-spacing: .06em;
+}
+.match-spotlight h2 span { color: #535375; }
+.match-spotlight .arena-section-link { justify-self: end; white-space: nowrap; }
+.match-duel {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) auto minmax(0,1fr);
+  align-items: center;
+  gap: clamp(.5rem, 2vw, 2rem);
+}
+.match-side { display: flex; align-items: center; gap: .85rem; overflow-wrap: anywhere; }
+.match-side:first-child { flex-direction: row-reverse; text-align: right; }
+.match-side > span { background: #3132fe; color: white; }
+.match-clock { text-align: center; }
+.match-clock b { display: block; font: 900 2.3rem/1.1 var(--font-stencil), sans-serif; }
+.match-clock small { font-size: .72rem; color: #535375; }
+@media (max-width: 62rem) {
+  .match-spotlight > div { grid-template-columns: 1fr auto; }
+  .match-spotlight h2 { font-size: 1rem; }
+  .match-spotlight .match-duel { grid-row: 2; grid-column: 1/-1; }
+  .league-site .match-spotlight .arena-section-link { font-size: .85rem; padding-inline: .8rem; }
+}
+@media (max-width: 36rem) {
+  .match-duel .match-side, .match-duel .match-side:first-child {
+    flex-direction: column;
+    text-align: center;
+    gap: .5rem;
+    font-size: .8rem;
+  }
+  .match-duel { align-items: start; }
+  .match-clock b { font-size: 1.8rem; }
+}
+
+/* Paneles */
+.admin-arena .admin-season-strip {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: .8rem;
+}
+.admin-season-strip::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: #ffffffa6;
+  mask: url('/liga-diagonales.svg') center / 100% 100% no-repeat;
+}
+.admin-main .admin-stat-card { border-radius: .7rem; }
+.admin-main .player-filters { flex-wrap: wrap; min-width: 0; max-width: 100%; }
+.admin-main .player-filters select { max-width: 100%; }
+.admin-main h1 { overflow-wrap: anywhere; font-family: var(--font-stencil), sans-serif; }
+@media (max-width: 52rem) {
+  .admin-main table.roster-table, .admin-main .roster-table tbody { display: block; min-width: 0; }
+  .roster-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .roster-table tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0,1fr) auto;
+    align-items: center;
+    padding: .85rem;
+    gap: .6rem;
+    border-bottom: 1px solid var(--color-gray-200);
+  }
+  .admin-main table.roster-table td { padding: 0; border: 0; overflow-wrap: anywhere; }
+  .roster-table td:nth-child(2) { font-size: 1rem; }
+  .roster-table td:nth-last-child(2) { grid-area: 1 / 3; }
+  .roster-table td:nth-last-child(2) button { min-width: 44px; min-height: 44px; }
+  .roster-table td:nth-last-child(3) { grid-column: 3; grid-row: 2; }
+  .roster-table td:nth-last-child(4) { grid-column: 1 / 3; grid-row: 2; }
+  .roster-table td:nth-last-child(5):nth-child(3), .roster-table td:last-child { grid-column: 1 / -1; }
+  .roster-table td:last-child > div { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .roster-table td:last-child .btn { width: 100%; justify-content: center; min-height: 44px; }
+}
+@media (max-width: 40rem) {
+  .admin-main .player-filters { width: 100%; }
+  .admin-main .player-filters > * { flex: 1 1 100%; justify-content: center; }
+  .admin-main .admin-season-strip > a { width: 100%; }
+  .admin-main .admin-season-strip > div { width: 100%; }
+  .admin-main .delegate-support .flex { gap: .25rem .75rem; }
+}
+.admin-main .admin-stat-card > p:last-child { font-family: var(--font-stencil), sans-serif; letter-spacing: 0; }
+.admin-arena .admin-sidebar-nav a[aria-current="page"] { background: #ffff00; color: #000096; font-weight: 800; }
+.admin-arena .admin-sidebar-nav a[aria-current="page"] span { color: inherit; }
+.admin-main .delegate-support a { display: inline-flex; align-items: center; min-height: 44px; }
+.admin-main .delegate-support a:hover { text-decoration-thickness: 2px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes league-section-in {
+    from { opacity: .6; transform: translateY(12px); }
+    to { opacity: 1; transform: none; }
+  }
+  @supports (animation-timeline: view()) {
+    .league-home > :is(.arena-section, .arena-scorers-section):not(.match-spotlight) {
+      animation: league-section-in linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22%;
+    }
+  }
+  .admin-page-heading, .admin-season-strip, .match-duel { animation: league-section-in .28s ease-out; }
+  :is(.admin-sidebar-nav a, .admin-icon-button, .arena-section-link, .league-widget-link, .auth-submit, .btn-primary) {
+    transition: background-color .18s, color .18s, border-color .18s, scale .16s;
+  }
+  :is(.admin-icon-button, .arena-section-link, .league-widget-link, .auth-submit, .btn-primary):active { scale: .97; }
+  .league-widget-link::before, .arena-section-link::before { transition: rotate .24s; }
+  :is(.league-widget-link, .arena-section-link):is(:hover,:focus-visible)::before { rotate: 90deg; }
+}
