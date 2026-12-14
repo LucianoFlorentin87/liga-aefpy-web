@@ -1,6 +1,14 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // exceljs (server-only, usado en las rutas de exportación) carga su lector
+  // de .xlsx vía unzipper, que a su vez soporta S3 como fuente opcional con
+  // un require('@aws-sdk/client-s3') perezoso — nunca lo ejecutamos (no leemos
+  // xlsx desde S3), pero Turbopack igual intenta resolverlo en build si
+  // exceljs queda bundleado. externalizarlo evita que lo intente: en
+  // producción se resuelve con require() normal de Node, donde ese branch de
+  // S3 jamás corre.
+  serverExternalPackages: ["exceljs"],
   images: {
     remotePatterns: [
       {
