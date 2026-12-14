@@ -19,7 +19,7 @@ export default async function LeaguesPage() {
   ]);
   return <div className="admin-page-stack">
     <header className="admin-page-heading"><p className="arena-overline">Control del torneo / Superadministrador</p><h1>Ligas y temporadas.</h1><p>Cerrá una edición, conservá su histórico y prepará la siguiente.</p></header>
-    <div className="admin-season-strip"><div><span>Liga actual</span><h2>{season.name}</h2></div><strong>{season.status === "EN_CURSO" ? "En curso" : "Inscripciones"}</strong><Link href={"/inscripcion/" + season.slug}>Formulario público ↗</Link></div>
+    <div className="admin-season-strip"><div><span>Liga actual</span><h2>{season.name}</h2></div><strong>{season.status === "EN_CURSO" ? "En curso" : "Inscripciones"}</strong><Link href={"/inscripcion/" + season.slug}>Formulario público</Link></div>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[["Equipos activos", teams], ["Partidos", matches], ["Pendientes", pending], ["Solicitudes pendientes", waiting]].map(([label, value]) => <div className="card p-4" key={label}><p className="text-xs text-[var(--color-gray-500)]">{label}</p><b className="text-3xl tabular-nums">{value}</b></div>)}</div>
     <div className="grid gap-6 xl:grid-cols-2">
       <section className="card p-5"><h2 className="section-title mb-4">Configuración de la liga</h2>

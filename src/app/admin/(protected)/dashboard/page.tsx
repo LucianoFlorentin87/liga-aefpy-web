@@ -95,7 +95,7 @@ export default async function DashboardPage() {
           </div>
         </div>
         <strong>{season.status === "INSCRIPCION" ? "Inscripciones" : "En curso"}</strong>
-        {can(session.role, "temporadas") ? <Link href="/admin/ligas">Gestionar liga ↗</Link> : <Link href="/">Ver competición ↗</Link>}
+        {can(session.role, "temporadas") ? <Link href="/admin/ligas">Gestionar liga</Link> : <Link href="/">Ver competición</Link>}
       </div>
 
       <div className={`admin-metrics grid grid-cols-2 gap-3 ${cards.length === 9 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
