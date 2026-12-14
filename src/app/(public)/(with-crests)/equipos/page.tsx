@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { prisma } from "@/lib/db";
+import { prisma, getCurrentSeason } from "@/lib/db";
 import { computeStandings } from "@/lib/stats";
 import { PageHeader } from "@/components/PageHeader";
 import { EmptyState } from "@/components/EmptyState";
@@ -9,12 +9,13 @@ import { TeamCrest } from "@/components/TeamCrest";
 import { PlayerCardThumb } from "@/components/PlayerCardThumb";
 import { ActiveStatusBadge } from "@/components/StatusBadge";
 import { playerFullName, MAX_FEATURED_PLAYERS_PER_TEAM } from "@/lib/format";
+import { hasCompetitiveStandings } from "@/lib/standings-presentation";
 
 export const metadata: Metadata = { title: "Equipos" };
 export const dynamic = "force-dynamic";
 
 export default async function EquiposPage() {
-  const [teams, standings] = await Promise.all([
+  const [teams, standings, season] = await Promise.all([
     prisma.team.findMany({
       // RETIRADO también se muestra (con su récord acumulado) — sólo
       // desaparece un equipo si queda INACTIVO.
@@ -36,10 +37,12 @@ export default async function EquiposPage() {
       orderBy: { name: "asc" },
     }),
     computeStandings(),
+    getCurrentSeason(),
   ]);
 
+  const ranked = hasCompetitiveStandings(standings, season.status);
   const standingsByTeam = new Map(standings.map((row) => [row.teamId, row]));
-  const positionByTeam = new Map(standings.map((row, index) => [row.teamId, index + 1]));
+  const positionByTeam = ranked ? new Map(standings.map((row, index) => [row.teamId, index + 1])) : new Map<string, number>();
 
   return (
     <div>
