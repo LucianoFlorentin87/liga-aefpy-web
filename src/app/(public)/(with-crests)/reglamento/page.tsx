@@ -25,13 +25,13 @@ export default async function ReglamentoPage() {
         {publication && <div className="card mb-6 p-5"><h2 className="font-bold">Reglamento vigente - Versión {publication.version}</h2><p className="mt-2 text-sm">Adoptado para esta edición desde {new Intl.DateTimeFormat("es-PY",{timeZone:"America/Asuncion",dateStyle:"long",timeStyle:"short"}).format(publication.effectiveAt)} (Paraguay). Cada delegado registra su aceptación con su propia cuenta al ingresar a su perfil.</p></div>}
         {pdfUrl ? (
           <div className="card overflow-hidden">
-            <div className="flex items-center justify-between border-b border-[var(--color-gray-200)] px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-gray-200)] px-4 py-2.5">
               <span className="text-xs font-semibold text-[var(--color-gray-500)]">Documento oficial (PDF)</span>
-              <a href={pdfUrl} target="_blank" rel="noreferrer" className="text-xs font-semibold text-[var(--color-red-accent)] hover:underline">
-                Abrir en una pestaña nueva ↗
+              <a href={pdfUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center rounded-full border border-current px-4 text-sm font-bold text-[var(--color-red-accent)] hover:underline">
+                Abrir reglamento (PDF) ↗
               </a>
             </div>
-            <iframe src={pdfUrl} title="Reglamento oficial" className="h-[80vh] w-full" />
+            <iframe src={pdfUrl} title="Reglamento oficial" loading="lazy" className="hidden h-[80vh] w-full md:block" />
           </div>
         ) : content ? (
           <div className="card p-6">

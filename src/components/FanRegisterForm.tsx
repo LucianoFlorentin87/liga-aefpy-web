@@ -11,18 +11,18 @@ export function FanRegisterForm() {
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="firstName">
             Nombre
           </label>
-          <input id="firstName" name="firstName" required className="input" />
+          <input id="firstName" name="firstName" autoComplete="given-name" required className="input" />
         </div>
         <div>
           <label className="field-label" htmlFor="lastName">
             Apellido
           </label>
-          <input id="lastName" name="lastName" required className="input" />
+          <input id="lastName" name="lastName" autoComplete="family-name" required className="input" />
         </div>
       </div>
       <div>
