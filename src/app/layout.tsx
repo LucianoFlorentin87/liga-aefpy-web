@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, Playfair_Display, Saira_Stencil } from "next/font/google";
 import "./globals.css";
 
 const inter = Inter({
@@ -9,6 +9,15 @@ const inter = Inter({
 
 const playfair = Playfair_Display({
   variable: "--font-display",
+  subsets: ["latin"],
+});
+
+// Títulos grandes del arena (hero, login, tarjetas de goleadores) — look
+// stencil/esports, en el espíritu de la tipografía oficial de eFootball sin
+// usar su fuente con licencia.
+const sairaStencil = Saira_Stencil({
+  variable: "--font-stencil",
+  weight: "900",
   subsets: ["latin"],
 });
 
@@ -39,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${playfair.variable} h-full antialiased`}
+      className={`${inter.variable} ${playfair.variable} ${sairaStencil.variable} h-full antialiased`}
       // El script de abajo le agrega data-theme al <html> antes de que
       // React hidrate (necesario para que no haya parpadeo de tema) — eso
       // hace que el DOM real no coincida con lo que React renderizó acá,
