@@ -74,7 +74,7 @@ function NavGroup({ label, items, pathname }: { label: string; items: PublicNavL
   );
 }
 
-/** Nav de escritorio: ≤5 ítems de primer nivel ("Competición" y "Contenido"
+/** Nav de escritorio: 6 ítems de primer nivel ("Competición" y "Contenido"
  *  agrupan lo que antes eran 10 links planos), con estado activo visible —
  *  hallazgo del audit de diseño del inicio. */
 export function PublicNavMenu() {

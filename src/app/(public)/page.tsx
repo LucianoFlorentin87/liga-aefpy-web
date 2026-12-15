@@ -1,3 +1,4 @@
+import { CommunityHome } from "./comunidad/home";
 import Image from "next/image";
 import { LeagueHighlights } from "@/components/LeagueHighlights";
 import { registrationIsOpen } from "@/lib/league-validation";
@@ -144,6 +145,7 @@ export default async function HomePage() {
         </div>
       </section>}
 
+      <CommunityHome />
       <section className="container-page arena-section arena-final-grid">
         <div><div className="arena-section-heading"><div><p className="arena-overline">Identidad de liga</p><h2>Nuestros clubes.</h2></div><Link href="/equipos" className="arena-section-link">Ver equipos</Link></div>
           {teams.length > 0 ? <TeamsCardSlider teams={teams} /> : <p className="text-sm text-[var(--color-gray-500)]">Los equipos aparecerán aquí cuando estén registrados.</p>}

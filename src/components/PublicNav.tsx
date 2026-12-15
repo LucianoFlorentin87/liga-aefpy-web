@@ -1,5 +1,5 @@
 /**
- * Agrupado en ≤5 ítems de primer nivel (antes eran 10 planos, sin
+ * Agrupado en 6 ítems de primer nivel (antes eran 10 planos, sin
  * indicador de página activa — hallazgo del audit de diseño del inicio).
  * "Competición" y "Contenido" son grupos desplegables; el resto son links
  * directos. Mismo dato lo consumen el nav de escritorio (PublicNavMenu) y
@@ -34,6 +34,7 @@ function navGroups(mobile: boolean): PublicNavEntry[] {
         { href: "/noticias", label: "Noticias" },
       ],
     },
+    { href: "/comunidad", label: "Comunidad" },
     { href: "/reglamento", label: "Reglamento" },
   ];
 }

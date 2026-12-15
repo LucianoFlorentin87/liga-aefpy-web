@@ -37,7 +37,7 @@ export async function registerFanAction(_prevState: FanFormState, formData: Form
   });
 
   await createFanSession({ sub: fan.id, firstName: fan.firstName, lastName: fan.lastName });
-  redirect("/fixture");
+  redirect(formData.get("comunidad")==="1"?"/comunidad#perfil":"/fixture");
 }
 
 export async function loginFanAction(_prevState: FanFormState, formData: FormData): Promise<FanFormState> {
@@ -59,7 +59,7 @@ export async function loginFanAction(_prevState: FanFormState, formData: FormDat
   if (!valid) return { error: invalidMessage };
 
   await createFanSession({ sub: fan.id, firstName: fan.firstName, lastName: fan.lastName });
-  redirect("/fixture");
+  redirect(formData.get("comunidad")==="1"?"/comunidad#perfil":"/fixture");
 }
 
 export async function logoutFanAction(): Promise<void> {

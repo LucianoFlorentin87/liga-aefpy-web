@@ -6,11 +6,12 @@ import { PasswordInput } from "@/components/PasswordInput";
 
 const emptyState: FanFormState = {};
 
-export function FanRegisterForm() {
+export function FanRegisterForm({ community=false }: {community?:boolean}={}) {
   const [state, formAction, pending] = useActionState(registerFanAction, emptyState);
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {community && <input type="hidden" name="comunidad" value="1" />}
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="firstName">

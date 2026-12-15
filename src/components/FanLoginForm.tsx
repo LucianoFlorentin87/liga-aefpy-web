@@ -8,11 +8,12 @@ import { AUTH_INPUT_CLASSES } from "@/components/auth-styles";
 
 const emptyState: FanFormState = {};
 
-export function FanLoginForm() {
+export function FanLoginForm({ community=false }: {community?:boolean}={}) {
   const [state, formAction, pending] = useActionState(loginFanAction, emptyState);
 
   return (
     <form action={formAction} className="flex flex-col gap-5" aria-busy={pending}>
+      {community && <input type="hidden" name="comunidad" value="1" />}
       <div>
         <label className="auth-field-label" htmlFor="email">
           Correo
