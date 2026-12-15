@@ -46,6 +46,7 @@ enum UserStatus {
 }
 
 model User {
+  gamer Gamer?
   id                  String               @id @default(cuid())
   firstName           String
   lastName            String
@@ -454,6 +455,7 @@ model ActivityLog {
 // el panel de administración.
 
 model FanUser {
+  gamer Gamer?
   id           String   @id @default(cuid())
   firstName    String
   lastName     String
@@ -770,4 +772,70 @@ model Notification {
   @@index([recipientId, createdAt(sort: Desc)])
   @@index([recipientId, readAt])
   @@map("notifications")
+}
+
+model Gamer {
+  fanId String? @unique
+  staffId String? @unique
+  fan FanUser? @relation(fields:[fanId],references:[id],onDelete:Cascade)
+  staff User? @relation(fields:[staffId],references:[id],onDelete:Cascade)
+  id String @id
+  alias String @unique
+  gameId String @unique
+  platforms String[]
+  country String
+  city String
+  division Int
+  hours String
+  availableUntil DateTime?
+  photo String?
+  suspended Boolean @default(false)
+  updatedAt DateTime @updatedAt
+  hosted Meetup[]
+  guests Meetup[] @relation("Invite")
+  entries Entry[]
+  outgoing GamerLink[] @relation("Author")
+  incoming GamerLink[] @relation("Target")
+  @@index([availableUntil])
+}
+
+model GamerLink {
+  authorId String
+  targetId String
+  kind String
+  reason String?
+  author Gamer @relation("Author",fields:[authorId], references:[id],onDelete:Cascade)
+  target Gamer @relation("Target",fields:[targetId], references:[id],onDelete:Cascade)
+  @@id([authorId,targetId,kind])
+  @@index([targetId,kind])
+}
+
+model Meetup {
+  id String @id @default(cuid())
+  hostId String
+  host Gamer @relation(fields:[hostId], references:[id],onDelete:Cascade)
+  guestId String?
+  guest Gamer? @relation("Invite",fields:[guestId], references:[id],onDelete:Cascade)
+  title String
+  tournament Boolean
+  platform String
+  starts DateTime
+  ends DateTime
+  rules String
+  capacity Int
+  cancelled Boolean @default(false)
+  entries Entry[]
+  @@index([ends])
+  @@index([hostId])
+  @@index([guestId])
+}
+
+model Entry {
+  gamerId String
+  meetupId String
+  gamer Gamer @relation(fields:[gamerId], references:[id],onDelete:Cascade)
+  meetup Meetup @relation(fields:[meetupId], references:[id],onDelete:Cascade)
+  score Int?
+  @@id([meetupId,gamerId])
+  @@index([gamerId])
 }

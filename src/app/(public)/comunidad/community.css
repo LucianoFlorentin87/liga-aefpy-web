@@ -1,0 +1,479 @@
+.co {
+  --blue: #000096;
+  --pink: #ff007a;
+  --sun: #ff0;
+  background: var(--blue);
+  color: white;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.co section {
+  scroll-margin-top: 4rem;
+}
+.co .co-wrap {
+  width: min(92%, 76rem);
+  margin: auto;
+  padding: 3.5rem 0;
+}
+.co svg {
+  display: inline-block;
+  vertical-align: -0.12em;
+}
+.co h1,
+.co h2,
+.co h3,
+.co-btn,
+.co-hero nav a {
+  font-family: var(--font-stencil), Impact, sans-serif;
+  font-weight: 900;
+  line-height: 1.05;
+}
+.co h1,
+.co h2 {
+  text-transform: uppercase;
+  letter-spacing: -0.02em;
+}
+.co h1 {
+  font-size: clamp(3.2rem, 7.1vw, 7rem);
+  margin: 0.7rem 0;
+}
+.co h1 span,
+.co-hero strong,
+.co #torneos h2,
+.co-player p svg,
+.co-player .co-copy {
+  color: var(--sun);
+}
+.co h2 {
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  margin: 0.4rem 0;
+}
+.co h3 {
+  font-size: 1.65rem;
+  overflow-wrap: anywhere;
+}
+.co strong,
+.co-player small {
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+.co-hero {
+  overflow: hidden;
+  background:
+    url(/trazos-liga.svg) right center/63% 115% no-repeat,
+    radial-gradient(ellipse at 78% 60%, #3838ff 0%, transparent 55%);
+}
+.co-hero .co-wrap {
+  position: relative;
+  isolation: isolate;
+  padding: 4.2rem 0;
+}
+.co-hero img {
+  position: absolute;
+  width: 50%;
+  right: -4%;
+  bottom: 0;
+  z-index: -1;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    black 17%,
+    black 87%,
+    transparent
+  );
+}
+.co-hero p {
+  max-width: 52%;
+  font-size: 1.14rem;
+}
+.co-hero nav,
+.co-row,
+.co-head,
+.co-filter,
+.co-person {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.co-hero nav {
+  margin-top: 1.6rem;
+}
+.co-hero nav a,
+.co .co-btn,
+.co .co-mini {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 2rem;
+  cursor: pointer;
+  font-size: 1.05rem;
+  min-height: 2.85rem;
+  padding: 0.6rem 1.25rem;
+  border: 1px solid currentColor;
+  text-decoration: none;
+}
+.co-hero nav a {
+  background: var(--blue);
+  color: var(--sun);
+}
+.co .co-btn,
+.co-hero nav a:hover,
+.co-hero nav a:first-child {
+  color: var(--blue);
+  background: var(--sun);
+  border-color: transparent;
+}
+.co #jugadores,
+.co #perfil .co-btn,
+.co #amistosos .co-btn,
+.co #torneos .co-event .co-mini {
+  background: var(--sun);
+  color: var(--blue);
+}
+.co #amistosos,
+.co #perfil,
+.co .co-dialog {
+  background: white;
+  color: var(--blue);
+}
+.co #jugadores .co-btn,
+.co #perfil .co-btn,
+.co #amistosos .co-btn,
+.co #amistosos .co-mini,
+.co #perfil .co-mini {
+  background: var(--blue);
+  color: white;
+}
+.co .co-head {
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.co .co-filter {
+  margin-bottom: 1.6rem;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.co .co-filter a,
+.co-player a,
+.co #perfil a:not(.co-btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.co :is(input:not([type="checkbox"]), select, textarea) {
+  color: #15154a;
+  background: white;
+  border: 1px solid #b6b6d9;
+  min-height: 2.85rem;
+  border-radius: 0.55rem;
+  min-width: 0;
+  padding: 0.56rem 0.8rem;
+  max-width: 100%;
+  font: inherit;
+}
+.co input[type="checkbox"] {
+  accent-color: var(--blue);
+  width: 1rem;
+  height: 1rem;
+  vertical-align: middle;
+}
+.co-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.2rem;
+}
+.co-player,
+.co-event {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 1.5rem;
+  border-radius: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.co-player,
+.co #torneos .co-event {
+  background: linear-gradient(145deg, #1919c2, #000083);
+  color: white;
+}
+.co-player {
+  background:
+    repeating-linear-gradient(126deg, transparent 0 35px, #ffffff09 36px 37px),
+    linear-gradient(145deg, #2020cf, #000080);
+}
+.co-player .co-row:first-child,
+.co-event .co-row:first-child {
+  justify-content: space-between;
+}
+.co-player .live {
+  color: #66ffd8;
+}
+.co-player small {
+  color: #d4d4ff;
+}
+.co-person {
+  margin: 0.45rem 0;
+  flex-wrap: nowrap;
+}
+.co-person b,
+.co-person img {
+  flex: none;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--sun);
+  display: grid;
+  place-items: center;
+  color: var(--blue);
+  font:
+    900 1.6rem var(--font-stencil),
+    sans-serif;
+}
+.co-player:nth-child(3n + 2) b {
+  background: #54f4ff;
+}
+.co-player:nth-child(3n) b {
+  background: #ffa5db;
+}
+.co-player p,
+.co-person span,
+.co-event p {
+  font-size: 0.93rem;
+}
+.co-player p svg {
+  margin-right: 0.4rem;
+}
+.co-player > .co-row:last-child,
+.co-event > .co-row:last-child {
+  margin-top: auto;
+  border-top: 1px solid #8d8dd55c;
+  padding-top: 1rem;
+}
+.co #jugadores .co-player > .co-row .co-btn {
+  background: var(--sun);
+  color: var(--blue);
+}
+.co .co-mini {
+  font:
+    700 0.86rem var(--font-body),
+    sans-serif;
+  min-height: 2.6rem;
+  padding: 0.5rem 0.8rem;
+}
+.co .co-copy {
+  cursor: pointer;
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.co .co-copy span {
+  margin-left: 0.35rem;
+}
+.co .co-event {
+  background: #f5f6ff;
+  border: 1px solid #9393e650;
+  border-top: 4px solid var(--pink);
+}
+.co-event progress {
+  width: 100%;
+  accent-color: var(--sun);
+}
+.co #torneos {
+  background: var(--blue) url(/liga-diagonales.svg) center/cover;
+}
+.co #perfil h3,
+.co .co-grid + .co-row:not(:empty) {
+  margin: 1.45rem 0 0.9rem;
+}
+.co dialog.co-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 30rem);
+  max-height: 88dvh;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  box-shadow: 0 1rem 4rem #0003;
+}
+.co dialog::backdrop {
+  background: #000044aa;
+}
+.co .co-close {
+  float: right;
+  font-size: 1.3rem;
+  cursor: pointer;
+}
+.co-fields {
+  display: grid;
+  gap: 1rem;
+  margin: 1.25rem 0;
+  font-weight: 600;
+}
+.co-fields label {
+  min-width: 0;
+}
+.co-fields :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 400;
+}
+.co-profile {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 54rem;
+}
+.co-profile fieldset,
+.co-profile small {
+  grid-column: 1/-1;
+}
+.co-profile fieldset label {
+  display: inline-block;
+  margin: 0.6rem 1rem 0 0;
+}
+.co summary {
+  cursor: pointer;
+  font-weight: 750;
+  padding: 0.9rem 0;
+}
+.co button:hover,
+.co a.co-btn:hover,
+.co .co-hero nav a:hover {
+  background: #ff007a !important;
+  color: #090024 !important;
+}
+.co-notice {
+  position: fixed;
+  z-index: 60;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  background: #090948;
+  color: white;
+  box-shadow: 0 6px 28px #0003;
+  padding: 1rem 1.4rem;
+  border-radius: 0.85rem;
+  width: max-content;
+  max-width: 94vw;
+  pointer-events: none;
+}
+.co-notice button {
+  pointer-events: auto;
+}
+@media (max-width: 1050px) {
+  .co-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .co-hero nav {
+    gap: 0.45rem;
+  }
+  .co-hero nav a {
+    padding: 0.6rem 0.8rem;
+  }
+}
+@media (max-width: 740px) {
+  .co .co-wrap {
+    padding: 2.3rem 0;
+    width: 90%;
+  }
+  .co-grid,
+  .co-profile {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .co-hero .co-wrap {
+    padding-bottom: 0;
+    text-align: center;
+  }
+  .co h1 {
+    font-size: 12vw;
+  }
+  .co-hero p {
+    max-width: none;
+    font-size: 1rem;
+  }
+  .co-hero {
+    background-size: 140% 65%;
+    background-position: center bottom;
+  }
+  .co-hero img {
+    position: relative;
+    width: 100%;
+    right: auto;
+    margin: 0.8rem auto 0;
+    max-width: 24rem;
+  }
+  .co-hero nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 1rem;
+  }
+  .co-filter {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .co-filter input[name="search"],
+  .co-filter select {
+    grid-column: 1/-1;
+    width: 100%;
+    font-size: 1rem;
+  }
+  .co-player,
+  .co-event {
+    padding: 1.2rem;
+  }
+  .co .co-head {
+    margin-bottom: 1.1rem;
+  }
+  .co-player > .co-row:last-child {
+    gap: 0.45rem;
+  }
+}
+.co #torneos {
+  background-image:
+    linear-gradient(#000096dc, #000096ce), url(/liga-diagonales.svg);
+}
+.co-event progress {
+  appearance: none;
+  height: 0.45rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #ffffff38;
+}
+.co-event progress::-webkit-progress-bar {
+  background: #ffffff38;
+}
+.co-event progress::-webkit-progress-value {
+  background: #ff0;
+}
+.co-hero img {
+  max-height: 99%;
+  object-fit: contain;
+  object-position: bottom;
+}
+.co .co-player .co-row:last-child {
+  gap: 0.45rem;
+}
+.co .co-player .co-mini {
+  padding-inline: 0.65rem;
+}
+.co :focus-visible {
+  outline: 3px solid #00acdf;
+  outline-offset: 3px;
+}
+@media (max-width: 740px) {
+  .co-filter a {
+    justify-self: center;
+  }
+  .co-filter .co-btn {
+    grid-column: 1/-1;
+  }
+  .co-filter a {
+    grid-column: 1/-1;
+  }
+}

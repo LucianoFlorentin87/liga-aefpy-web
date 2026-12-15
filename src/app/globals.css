@@ -2297,3 +2297,8 @@ table.data-table tbody tr:hover {
   .league-widget-link::before, .arena-section-link::before { transition: rotate .24s; }
   :is(.league-widget-link, .arena-section-link):is(:hover,:focus-visible)::before { rotate: 90deg; }
 }
+@media (min-width:80rem) and (max-width:90rem) {
+ .league-nav {column-gap:.25rem;margin-inline:.85rem}
+ .league-nav > a,.league-nav > div > button {padding-inline:.42rem;font-size:.94rem}
+ .league-account-action,.league-admin-link {padding-inline:.95rem}
+}
