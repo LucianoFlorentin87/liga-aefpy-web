@@ -304,18 +304,6 @@
   margin-top: 0.35rem;
   font-weight: 400;
 }
-.co-profile {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  max-width: 54rem;
-}
-.co-profile fieldset,
-.co-profile small {
-  grid-column: 1/-1;
-}
-.co-profile fieldset label {
-  display: inline-block;
-  margin: 0.6rem 1rem 0 0;
-}
 .co summary {
   cursor: pointer;
   font-weight: 750;
@@ -358,8 +346,7 @@
     padding: 2.3rem 0;
     width: 90%;
   }
-  .co-grid,
-  .co-profile {
+  .co-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .co-hero .co-wrap {
