@@ -1844,11 +1844,55 @@ table.data-table tbody tr:hover {
 .highlight-copy > span:first-child { display: block; font-weight: 800; font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: #ffff00; }
 .highlight-copy strong { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; font: 900 clamp(1.5rem,3vw,3rem)/1.12 var(--font-stencil),sans-serif; margin: .75rem 0 1.25rem; }
 .highlight-copy > span:last-child { display: inline-flex; align-items: center; min-height: 44px; background: #ffff00; color: #000096; padding: .6rem 1.15rem; border-radius: 2rem; font-weight: 800; font-size: .9rem; }
-.highlight-controls { display: flex; align-items: center; justify-content: center; margin-top: .65rem; }
-.highlight-controls button { cursor: pointer; display: grid; place-items: center; width: 44px; height: 44px; color: white; font-size: 1.25rem; }
-.highlight-controls button span { width: 2rem; height: .3rem; background: #fff8; }
-.highlight-controls button[aria-current] span { background: #ffff00; }
-.highlight-controls button:last-child { border: 1px solid #ffffff80; border-radius: 50%; font-size: .9rem; margin-left: .6rem; }
+.highlight-controls {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1.25rem auto 0;
+  padding: .4rem;
+  background: #080862;
+  border: 1px solid #5858ea;
+  border-radius: 3rem;
+}
+.highlight-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #3132fe;
+  color: white;
+  font-size: 1.1rem;
+  cursor: pointer;
+}
+.highlight-controls .highlight-step { background: transparent; width: clamp(32px, 10vw, 44px); }
+.highlight-controls .highlight-step span {
+  width: .65rem;
+  height: .65rem;
+  border-radius: 1rem;
+  background: #a5afff;
+}
+.highlight-controls .highlight-step[aria-current] span { width: 82%; background: #ff0; }
+.highlight-controls button:last-child {
+  margin-left: .35rem;
+  background: #ff0;
+  color: #000096;
+  font-size: 1rem;
+}
+.highlight-controls button:not(.highlight-step):is(:hover,:focus-visible) { background: white; color: #000096; }
+.highlight-controls .highlight-step:not([aria-current]):hover span { background: white; }
+.league-site .arena-news .highlight-controls button:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .highlight-controls button, .highlight-controls .highlight-step span {
+    transition: background-color .18s, color .18s, width .2s, transform .18s;
+  }
+  .highlight-controls button:active { transform: scale(.92); }
+}
 .league-site .arena-news :is(a,button):focus-visible { outline-color: #fff; }
 @media (max-width: 48rem) {
   .arena-cover .arena-hero-grid { grid-template-columns: 1fr; }
