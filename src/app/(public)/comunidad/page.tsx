@@ -2,7 +2,7 @@ import { canPlay, supportedDevices, poolLabel } from "./platforms";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  FaGamepad,
+  FaGamepad, FaArrowRight, FaPlaystation, FaXbox, FaDesktop, FaFutbol, FaUserPlus, FaMagnifyingGlass, FaLayerGroup,
   FaTrophy,
   FaClock,
   FaLocationDot,
@@ -16,6 +16,12 @@ import { Copy, Popup, Refresh } from "./controls";
 import { notices } from "./notices";
 import { change } from "./actions";
 import "./community.css";
+
+const platformIcons = {PlayStation: FaPlaystation, Xbox: FaXbox, PC: FaDesktop};
+function Device({name}: {name: string}) {
+  const Icon = platformIcons[name as keyof typeof platformIcons] ?? FaGamepad;
+  return <Icon aria-hidden="true"/>;
+}
 
 export const metadata = { title: "Comunidad de eFootball" };
 export default async function Community({
@@ -136,7 +142,7 @@ export default async function Community({
     return (
       <article className="co-event" key={e.id}>
         <div className="co-row">
-          <strong>{e.platform} · {poolLabel(e.platform)}</strong>
+          <strong><Device name={e.platform}/> {e.platform} · {poolLabel(e.platform)}</strong>
           <small>
             {e.guestId
               ? "Invitación privada"
@@ -237,6 +243,10 @@ export default async function Community({
       !e.tournament &&
       (e.entries.length < 2 || e.entries.some((a) => a.gamerId === id)),
   );
+  const cups = events.filter(e => e.tournament);
+  const openCount = matches.filter(e => e.entries.length < e.capacity).length;
+  const filtered = !!(q.search || q.platform || q.division || q.online || q.fav || page > 1);
+  const profileLink = id ? "#perfil" : "/cuenta/registro?comunidad=1";
   return (
     <div className="co">
       <Refresh
@@ -245,53 +255,46 @@ export default async function Community({
       />
       <section className="co-hero">
         <div className="co-wrap">
-          <div>
-            <strong>
-              <FaGamepad /> LIGA AEFPY &nbsp; / &nbsp; eFootball
-            </strong>
-            <h1>
-              Comunidad<span>.</span>
-            </h1>
-            <p>Jugá amistosos y torneos con juego cruzado entre PlayStation, Xbox y PC.</p>
-            <nav>
-              {["Jugadores", "Amistosos", "Torneos", "Mi perfil"].map(
-                (s, i) => (
-                  <a
-                    key={s}
-                    href={
-                      "#" + ["jugadores", "amistosos", "torneos", "perfil"][i]
-                    }
-                  >
-                    {s}
-                  </a>
-                ),
-              )}
-            </nav>
+          <div className="co-lead">
+            <strong>Liga AEFPY &nbsp; / &nbsp; eFootball</strong>
+            <h1>Comunidad<span>.</span></h1>
+            <p>Encontrá rivales y organizá torneos con juego cruzado entre PlayStation, Xbox y PC.</p>
+            <div className="co-entry">
+              <a className="co-btn" href={profileLink}>{profile ? "Mi perfil gamer" : "Crear mi perfil"} <FaArrowRight aria-hidden="true"/></a>
+              <a href="#jugadores">Buscar jugadores ↓</a>
+            </div>
           </div>
-          <Image
-            src="/duelo-aefpy.webp"
-            alt=""
-            width={1536}
-            height={1024}
-            sizes="(max-width: 700px) 100vw, 45vw"
-            preload
-          />
+          <div className="co-art" aria-hidden="true"><FaGamepad/></div>
+          <nav aria-label="Actividad de la comunidad">
+            {[
+              {href:"#jugadores",icon:FaUserGroup,count:available,label:available===1?"Jugador disponible":"Jugadores disponibles"},
+              {href:"#amistosos",icon:FaFutbol,count:openCount,label:openCount===1?"Amistoso abierto":"Amistosos abiertos"},
+              {href:"#torneos",icon:FaTrophy,count:cups.length,label:cups.length===1?"Torneo activo":"Torneos activos"}
+            ].map(({href,icon:Icon,count,label})=>(
+              <a href={href} key={href}><Icon aria-hidden="true"/><b>{count}</b><span>{label}</span><FaArrowRight aria-hidden="true"/></a>
+            ))}
+          </nav>
         </div>
       </section>
       <section id="jugadores">
         <div className="co-wrap">
           <div className="co-head">
             <div>
-              <strong>
-                <FaUserGroup /> {available} disponibles ahora
-              </strong>
+              <strong className="co-online">Directorio de la liga</strong>
               <h2>Buscá jugadores.</h2>
             </div>
-            <a className="co-btn" href="#perfil">
-              {me ? "Mi perfil gamer" : "＋ Crear mi perfil"}
-            </a>
+            <a className="co-btn" href="#perfil">{me ? "Mi perfil gamer" : "＋ Sumate a la comunidad"}</a>
           </div>
           <form className="co-filter" action="/comunidad#jugadores">
+            <fieldset>
+              <legend className="sr-only">Plataforma</legend>
+              {["", ...platforms].map(p => (
+                <label key={p}>
+                  <input type="radio" className="sr-only" name="platform" value={p} defaultChecked={(q.platform??"")===p}/>
+                  {p ? <Device name={p}/> : <FaLayerGroup aria-hidden="true"/>}{p || "Todas"}
+                </label>
+              ))}
+            </fieldset>
             <input
               name="search"
               aria-label="Apodo"
@@ -299,16 +302,6 @@ export default async function Community({
               defaultValue={q.search}
               placeholder="Buscar por apodo"
             />
-            <select
-              name="platform"
-              aria-label="Plataforma"
-              defaultValue={q.platform}
-            >
-              <option value="">Todas las plataformas</option>
-              {platforms.map((p) => (
-                <option key={p} value={p}>{p}</option>
-              ))}
-            </select>
             <select
               name="division"
               aria-label="División"
@@ -335,7 +328,7 @@ export default async function Community({
                 Favoritos
               </label>
             )}
-            <button className="co-btn">Filtrar</button>
+            <button className="co-btn"><FaMagnifyingGlass aria-hidden="true"/> Filtrar</button>
             <Link href="/comunidad#jugadores">Limpiar</Link>
           </form>
           <div className="co-grid">
@@ -373,7 +366,7 @@ export default async function Community({
                     )}
                     <div>
                       <h3>{g.alias}</h3>
-                      <span>{supportedDevices(g.platforms).join(" · ")}</span>
+                      <span className="co-devices">{supportedDevices(g.platforms).map(p=><span key={p}><Device name={p}/> {p}</span>)}</span>
                     </div>
                   </div>
                   <p>
@@ -457,10 +450,14 @@ export default async function Community({
             })}
           </div>
           {!players.length && (
-            <p>
-              No hay jugadores para mostrar. Probá con otros filtros o creá tu
-              perfil.
-            </p>
+            <div className="co-empty">
+              {filtered ? <FaMagnifyingGlass aria-hidden="true"/> : <FaUserPlus aria-hidden="true"/>}
+              <div>
+                <h3>{filtered ? "Sin coincidencias" : "Sé el primero en la cancha."}</h3>
+                <p>{filtered ? "Probá con otro apodo o ampliá la búsqueda." : "Compartí tu ID de eFootball, tu plataforma y tus horarios para recibir invitaciones."}</p>
+              </div>
+              {filtered ? <Link className="co-btn" href="/comunidad#jugadores">Ver todos</Link> : <a className="co-btn" href={profileLink}>Crear mi perfil ↗</a>}
+            </div>
           )}
           <div className="co-row">
             {page > 1 && <Link href={next(page - 1)}>← Anterior</Link>}
@@ -471,7 +468,7 @@ export default async function Community({
         </div>
       </section>
       {[false, true].map((cup) => {
-        const list = cup ? events.filter((e) => e.tournament) : matches;
+        const list = cup ? cups : matches;
         return (
           <section id={cup ? "torneos" : "amistosos"} key={String(cup)}>
             <div className="co-wrap">
@@ -485,14 +482,18 @@ export default async function Community({
                     {cup ? "Torneos de la comunidad." : "Buscá amistosos."}
                   </h2>
                 </div>
-                <Publish me={me} id={id} cup={cup} />
+                {!!list.length && <Publish me={me} id={id} cup={cup} />}
               </div>
               <div className="co-grid">{list.map((e) => eventCard(e))}</div>
               {!list.length && (
-                <p>
-                  Todavía no hay {cup ? "torneos" : "amistosos"} abiertos.
-                  ¡Organizá el primero!
-                </p>
+                <div className="co-empty">
+                  {cup ? <FaTrophy aria-hidden="true"/> : <FaFutbol aria-hidden="true"/>}
+                  <div>
+                    <h3>{cup ? "Organizá la primera copa." : "¿Quién se prende a un duelo?"}</h3>
+                    <p>{cup ? "Definí las reglas, elegí la fecha y abrí hasta 64 cupos." : "Todavía no hay amistosos abiertos. Proponé un horario y un modo de juego."}</p>
+                  </div>
+                  {me ? <Publish me={me} id={id} cup={cup}/> : <a className="co-btn" href={id ? "#perfil" : "/cuenta/login?comunidad=1"}>{cup ? "Crear torneo" : "Publicar amistoso"} ↗</a>}
+                </div>
               )}
             </div>
           </section>
@@ -500,7 +501,9 @@ export default async function Community({
       })}
       <section id="perfil">
         <div className="co-wrap">
+          <strong><FaGamepad aria-hidden="true"/> Tu cuenta</strong>
           <h2>Mi perfil gamer.</h2>
+          {!id && <p>Ingresá con tu cuenta de hincha para gestionar invitaciones, favoritos y partidas.</p>}
           {admin && (
             <details>
               <summary>Moderación · {reports.length} reportes</summary>
