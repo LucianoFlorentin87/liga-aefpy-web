@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { FaArrowLeft, FaArrowRight, FaPause, FaPlay } from "react-icons/fa6";
 import { useEffect, useState } from "react";
 
 type Highlight = { href: string; title: string; label: string; image?: string | null };
@@ -43,14 +44,16 @@ export function LeagueHighlights({ news }: { news: Highlight[] }) {
 
   return (
     <section className="arena-news arena-section" aria-label="Destacados de la liga"
-      onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       onFocus={event => { if (event.target.matches(":focus-visible")) setPlaying(false); }}>
       <div className="league-highlights container-page">
         <div className="highlight-heading">
           <h2>{news.length ? "Noticias" : "Destacados"}</h2>
           {news.length > 0 && <Link href="/noticias">Todas las noticias ↗</Link>}
         </div>
-        <div aria-live={playing ? "off" : "polite"}>
+        <div aria-live={playing ? "off" : "polite"}
+          onPointerEnter={event => setHover(event.pointerType === "mouse")}
+          onPointerLeave={() => setHover(false)}
+          onPointerCancel={() => setHover(false)}>
           <Link className="highlight-banner" href={slide.href} data-slide={index}>
             <div key={slide.href} className="highlight-copy">
               <span>{slide.label}</span>
@@ -69,12 +72,12 @@ export function LeagueHighlights({ news }: { news: Highlight[] }) {
             )}
           </Link>
         </div>
-        <div className="highlight-controls">
-          <button type="button" aria-label="Anterior" onClick={() => select(index - 1)}>←</button>
-          {slides.map((item,i) => <button type="button" key={item.href} aria-current={index === i ? "true" : undefined}
+        <div className="highlight-controls" role="group" aria-label="Controles de destacados">
+          <button type="button" aria-label="Anterior" onClick={() => select(index - 1)}><FaArrowLeft aria-hidden="true" /></button>
+          {slides.map((item,i) => <button type="button" className="highlight-step" key={item.href} aria-current={index === i ? "true" : undefined}
             aria-label={"Mostrar " + item.title} onClick={() => select(i)}><span /></button>)}
-          <button type="button" aria-label="Siguiente" onClick={() => select(index + 1)}>→</button>
-          <button type="button" aria-label={playing ? "Pausar rotación" : "Reproducir destacados"} onClick={() => setPlaying(v => !v)}>{playing ? "Ⅱ" : "▶"}</button>
+          <button type="button" aria-label="Siguiente" onClick={() => select(index + 1)}><FaArrowRight aria-hidden="true" /></button>
+          <button type="button" aria-label={playing ? "Pausar rotación" : "Reproducir destacados"} onClick={() => setPlaying(v => !v)}>{playing ? <FaPause aria-hidden="true" /> : <FaPlay aria-hidden="true" />}</button>
         </div>
       </div>
     </section>
