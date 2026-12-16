@@ -10,12 +10,13 @@ import {
   FaUserGroup,
 } from "react-icons/fa6";
 import { prisma } from "@/lib/db";
-import { audience, openGames, platforms, when } from "./data";
+import { audience, openGames, platforms } from "./data";
 import { Gate, Login, Profile, Publish, Task } from "./forms";
 import { Copy, Popup, Refresh } from "./controls";
 import { notices } from "./notices";
 import { change } from "./actions";
 import "./community.css";
+import { EventSummary } from "./EventSummary";
 
 const platformIcons = {PlayStation: FaPlaystation, Xbox: FaXbox, PC: FaDesktop};
 function Device({name}: {name: string}) {
@@ -49,7 +50,7 @@ export default async function Community({
   const publicWhere = openGames(now, visible);
   const withPeople = {
     host: { select: { alias: true } },
-    entries: { include: { gamer: { select: { alias: true, gameId: true } } } },
+    entries: { include: { gamer: { select: { alias: true, gameId: true, photo: true, platforms: true } } } },
   };
   const [profile, players, events, mine, blocks, reports, available] =
     await Promise.all([
@@ -141,47 +142,7 @@ export default async function Community({
     const rival = e.entries.find((a) => a.gamerId !== id);
     return (
       <article className="co-event" key={e.id}>
-        <div className="co-row">
-          <strong><Device name={e.platform}/> {e.platform} · {poolLabel(e.platform)}</strong>
-          <small>
-            {e.guestId
-              ? "Invitación privada"
-              : e.tournament
-                ? "Torneo"
-                : "Amistoso"}{" "}
-            ·{" "}
-            {ended
-              ? "Finalizado"
-              : e.starts > now
-                ? "Próximamente"
-                : "En curso"}
-          </small>
-        </div>
-        <h3>{e.title}</h3>
-        <p>Organiza {e.host.alias}</p>
-        <p>
-          <FaClock /> {when(e.starts)} – {when(e.ends)}
-        </p>
-        <p>{e.rules}</p>
-        {e.tournament && (
-          <>
-            <progress value={e.entries.length} max={e.capacity} />
-            <small>
-              {free} de {e.capacity} cupos libres
-            </small>
-          </>
-        )}
-        {member && (
-          <details>
-            <summary>Participantes ({e.entries.length})</summary>
-            {e.entries.map((a) => (
-              <div key={a.gamerId}>
-                {a.gamer.alias}{" "}
-                {a.gamerId !== id && <Copy code={a.gamer.gameId} />}
-              </div>
-            ))}
-          </details>
-        )}
+        <EventSummary event={e} viewer={id} now={now} />
         <div className="co-row">
           {ended ? (
             !e.tournament && rival && member ? (
