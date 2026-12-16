@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { FaRegCopy, FaCheck, FaXmark } from "react-icons/fa6";
 
-export function Copy({ code }: { code: string }) {
+export function Copy({ code, compact = false }: { code: string; compact?: boolean }) {
   const [state, set] = useState("");
   return (
     <button
@@ -19,7 +19,7 @@ export function Copy({ code }: { code: string }) {
         setTimeout(() => set(""), 2400);
       }}
     >
-      {code} {state === "Copiado" ? <FaCheck /> : <FaRegCopy />}
+      {compact ? "Copiar ID" : code} {state === "Copiado" ? <FaCheck /> : <FaRegCopy />}
       <span aria-live="polite">{state}</span>
     </button>
   );
@@ -86,4 +86,23 @@ export function Refresh({ notice }: { notice?: string }) {
       </button>
     </div>
   ) : null;
+}
+
+export function Countdown({ start, initial }: { start: number; initial: number }) {
+  const [now, setNow] = useState(initial);
+  useEffect(() => {
+    if (start <= initial) return;
+    const timer = setInterval(() => {
+      const time = Date.now();
+      setNow(time);
+      if (time >= start) clearInterval(timer);
+    }, 10000);
+    return () => clearInterval(timer);
+  }, [start, initial]);
+  const minutes = Math.ceil((start - now) / 60000);
+  if (minutes <= 0) return <>En curso</>;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor(minutes / 60) % 24;
+  const remaining = [days && days+" d", hours && hours+" h", minutes % 60 && minutes % 60+" min"];
+  return <>En {remaining.filter(Boolean).join(" ")}</>;
 }
