@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { prisma } from "@/lib/db";
-import { compatible, canPlay } from "./platforms";
+import { compatible, canPlay, supportedDevices } from "./platforms";
 import { viewer, platforms } from "./data";
 
 class Invalid extends Error {}
@@ -109,7 +109,7 @@ export async function change(form: FormData) {
         });
         message = "Perfil guardado. Ya figurás en Jugadores.";
       } else {
-        check(me, "Primero completá tu perfil gamer.");
+        check(me && supportedDevices(me.platforms).length, "Primero completá tu perfil gamer.");
         await prisma.$transaction(
           async (tx) => {
             const hidden = async (ids: string[]) =>
@@ -183,7 +183,7 @@ export async function change(form: FormData) {
             if (["invite", "friendly", "cup"].includes(op)) {
               const platform = value("platform"),
                 tournament = op === "cup";
-              check(me.platforms.includes(platform));
+              check(platforms.includes(platform) && me.platforms.includes(platform));
               if (op === "invite")
                 check(
                   await tx.gamer.findFirst({
@@ -238,7 +238,7 @@ export async function change(form: FormData) {
               where: { id: target },
               include: { entries: true, host: true },
             });
-            check(event && !event.cancelled);
+            check(event && !event.cancelled && platforms.includes(event.platform));
             const member = event.entries.some((e) => e.gamerId === id);
             const key = { meetupId: target, gamerId: id };
             if (op === "rate") {

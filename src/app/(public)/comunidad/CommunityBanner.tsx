@@ -1,11 +1,11 @@
 import Link from "next/link";
 import Image from "next/image";
-import { FaArrowRight, FaFutbol, FaGamepad, FaTrophy, FaUserGroup, FaXbox, FaPlaystation, FaDesktop, FaAndroid, FaApple } from "react-icons/fa6";
+import { FaArrowRight, FaFutbol, FaGamepad, FaTrophy, FaUserGroup, FaXbox, FaPlaystation, FaDesktop } from "react-icons/fa6";
 import type { IconType } from "react-icons";
 import { compatible, poolLabel } from "./platforms";
 
 const devices: Record<string, IconType> = {
-  PlayStation: FaPlaystation, Xbox: FaXbox, PC: FaDesktop, Android: FaAndroid, iOS: FaApple,
+  PlayStation: FaPlaystation, Xbox: FaXbox, PC: FaDesktop,
 };
 type Player = { alias: string; platforms: string[]; photo: string | null };
 type Game = { title: string; date: string; platform: string; joined: number; capacity: number };
