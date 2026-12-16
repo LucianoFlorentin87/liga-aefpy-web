@@ -31,7 +31,7 @@ export function EventSummary({event:e,viewer,now}:{event:Match;viewer:string|nul
   const member=roster.some(a=>a.gamerId===viewer);
   const rival=member && roster.find(a=>a.gamerId!==viewer);
   const free=e.capacity-roster.length;
-  const ended=e.ends<=now, live=!ended && e.starts<=now;
+  const ended=e.ends<=now || !!e.champion, live=!ended && e.starts<=now;
   const status=ended?"Finalizado":live?"En curso":!free?"Completo":e.guestId?"Privado":"Inscripción abierta";
   const tone=!free?"full":free<=e.capacity/4?"last":"open";
   return <>

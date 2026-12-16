@@ -1,4 +1,5 @@
 export const notices = [
+  "No hay rivales disponibles sin invitación pendiente.",
   "Revisá los datos de la solicitud.",
   "Cambios guardados.",
   "Tu perfil está suspendido.",

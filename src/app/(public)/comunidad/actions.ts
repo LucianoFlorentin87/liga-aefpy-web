@@ -5,6 +5,7 @@ import sharp from "sharp";
 import { prisma } from "@/lib/db";
 import { compatible, canPlay, supportedDevices } from "./platforms";
 import { viewer, platforms } from "./data";
+import { bracket, formats, knockout } from "./bracket";
 
 class Invalid extends Error {}
 function check(
@@ -109,7 +110,38 @@ export async function change(form: FormData) {
         });
         message = "Perfil guardado. Ya figurás en Jugadores.";
       } else {
-        check(me && supportedDevices(me.platforms).length, "Primero completá tu perfil gamer.");
+        check(
+          me && supportedDevices(me.platforms).length,
+          "Primero completá tu perfil gamer.",
+        );
+        const imageFile = form.get("cover");
+        let cover: string | undefined;
+        if (op === "cup" && imageFile instanceof File && imageFile.size) {
+          check(
+            imageFile.size < 900000 &&
+              ["image/jpeg", "image/png", "image/webp"].includes(
+                imageFile.type,
+              ),
+            "Usá una imagen JPG, PNG o WebP de menos de 900 KB.",
+          );
+          const image = sharp(Buffer.from(await imageFile.arrayBuffer()), {
+            limitInputPixels: 20000000,
+          });
+          check(
+            ["jpeg", "png", "webp"].includes(
+              (await image.metadata()).format ?? "",
+            ),
+          );
+          cover =
+            "data:image/webp;base64," +
+            (
+              await image
+                .rotate()
+                .resize(720, 270)
+                .webp({ quality: 76 })
+                .toBuffer()
+            ).toString("base64");
+        }
         await prisma.$transaction(
           async (tx) => {
             const hidden = async (ids: string[]) =>
@@ -122,6 +154,86 @@ export async function change(form: FormData) {
                   ],
                 },
               });
+            if (op === "quick") {
+              const platform = supportedDevices(me.platforms)[0];
+              const busy = await tx.meetup.findMany({
+                where: {
+                  cancelled: false,
+                  tournament: false,
+                  ends: { gt: now },
+                  OR: [
+                    { hostId: id },
+                    { guestId: id },
+                    { entries: { some: { gamerId: id } } },
+                  ],
+                },
+                select: {
+                  guestId: true,
+                  entries: { select: { gamerId: true } },
+                },
+              });
+              const excluded = [
+                id,
+                ...busy.flatMap((m) => [
+                  m.guestId ?? "",
+                  ...m.entries.map((e) => e.gamerId),
+                ]),
+              ];
+              const players = await tx.gamer.findMany({
+                where: {
+                  id: { notIn: excluded },
+                  availableUntil: { gt: now },
+                  suspended: false,
+                  outgoing: { none: { kind: "block", targetId: id } },
+                  incoming: { none: { kind: "block", authorId: id } },
+                  platforms: { hasSome: compatible(platform) },
+                  entries: {
+                    none: {
+                      meetup: {
+                        cancelled: false,
+                        champion: null,
+                        starts: { lte: now },
+                        ends: { gt: now },
+                      },
+                    },
+                  },
+                },
+                select: { id: true, division: true },
+                orderBy: { lastSeen: { sort: "desc", nulls: "last" } },
+              });
+              const distance = (d: number) =>
+                me.division && d ? Math.abs(d - me.division) : 10;
+              const rival = players.sort(
+                (a, b) => distance(a.division) - distance(b.division),
+              )[0];
+              check(
+                rival,
+                "No hay rivales disponibles sin invitación pendiente.",
+              );
+              check(
+                (await tx.meetup.count({
+                  where: { hostId: id, cancelled: false, ends: { gt: now } },
+                })) < 10,
+                "Ya tenés diez convocatorias vigentes.",
+              );
+              await tx.meetup.create({
+                data: {
+                  hostId: id,
+                  guestId: rival.id,
+                  platform,
+                  tournament: false,
+                  starts: now,
+                  ends: new Date(+now + 1800000),
+                  capacity: 2,
+                  title: "Jugá ahora · " + me.alias,
+                  rules:
+                    "Amistoso rápido. Coordiná la sala por chat al aceptar.",
+                  entries: { create: { gamerId: id } },
+                },
+              });
+              message = "Invitación enviada. Revisá Mi perfil.";
+              return;
+            }
             if (
               [
                 "block",
@@ -183,7 +295,9 @@ export async function change(form: FormData) {
             if (["invite", "friendly", "cup"].includes(op)) {
               const platform = value("platform"),
                 tournament = op === "cup";
-              check(platforms.includes(platform) && me.platforms.includes(platform));
+              check(
+                platforms.includes(platform) && me.platforms.includes(platform),
+              );
               if (op === "invite")
                 check(
                   await tx.gamer.findFirst({
@@ -205,6 +319,11 @@ export async function change(form: FormData) {
                 "Revisá el horario. Máximo 24 h para amistosos y 30 días para torneos.",
               );
               const capacity = tournament ? Number(value("capacity")) : 2;
+              if (tournament)
+                check(
+                  formats.includes(value("format")) &&
+                    value("prize").length <= 90,
+                );
               check(
                 Number.isInteger(capacity) && capacity >= 2 && capacity <= 64,
               );
@@ -220,6 +339,13 @@ export async function change(form: FormData) {
                   guestId: op === "invite" ? target : null,
                   platform,
                   tournament,
+                  ...(tournament
+                    ? {
+                        cover,
+                        format: value("format"),
+                        prize: value("prize") || null,
+                      }
+                    : {}),
                   starts,
                   ends,
                   capacity,
@@ -238,9 +364,46 @@ export async function change(form: FormData) {
               where: { id: target },
               include: { entries: true, host: true },
             });
-            check(event && !event.cancelled && platforms.includes(event.platform));
+            check(
+              event && !event.cancelled && platforms.includes(event.platform),
+            );
             const member = event.entries.some((e) => e.gamerId === id);
             const key = { meetupId: target, gamerId: id };
+            if (op === "winner") {
+              const winner = value("winner");
+              check(
+                event.tournament &&
+                  event.hostId === id &&
+                  event.starts <= now &&
+                  !event.champion &&
+                  event.entries.length >= 2 &&
+                  event.entries.some((e) => e.gamerId === winner),
+              );
+              const winners = [...event.winners];
+              let champion: string | null = winner;
+              if (event.format === knockout) {
+                const index = Number(value("index"));
+                const pair = bracket(event.entries, winners)
+                  .flat()
+                  .find((p) => p.index === index);
+                check(
+                  pair &&
+                    !pair.winner &&
+                    pair.left &&
+                    pair.right &&
+                    [pair.left, pair.right].includes(winner),
+                );
+                while (winners.length <= index) winners.push("");
+                winners[index] = winner;
+                champion =
+                  bracket(event.entries, winners).at(-1)?.[0].winner ?? null;
+              }
+              await tx.meetup.update({
+                where: { id: target },
+                data: { winners, champion },
+              });
+              return;
+            }
             if (op === "rate") {
               const score = Number(value("score"));
               check(
@@ -259,6 +422,10 @@ export async function change(form: FormData) {
               return;
             }
             check(event.ends > now, "Esta convocatoria ya terminó.");
+            check(
+              !event.tournament || event.starts > now,
+              "La inscripción ya cerró.",
+            );
             if (op === "cancel" || op === "decline") {
               check(event.hostId === id || (event.guestId === id && !member));
               await tx.meetup.update({
@@ -267,6 +434,10 @@ export async function change(form: FormData) {
               });
             } else if (op === "leave") {
               check(member && event.hostId !== id);
+              if (!event.tournament)
+                await tx.gameMessage.deleteMany({
+                  where: { meetupId: target },
+                });
               await tx.entry.delete({ where: { meetupId_gamerId: key } });
             } else {
               check(

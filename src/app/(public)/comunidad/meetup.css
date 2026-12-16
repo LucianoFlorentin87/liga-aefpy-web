@@ -1,4 +1,4 @@
-.co dialog.co-dialog:has(.meet-form) {
+.co dialog.co-dialog:has(> .meet-form) {
   width:min(94vw,59rem);
   max-height:94dvh;
   padding:0;
@@ -6,7 +6,7 @@
   background:white;
   overscroll-behavior:contain;
 }
-.co .co-dialog:has(.meet-form) .co-close {
+.co .co-dialog:has(> .meet-form) > .co-close {
   position:absolute;top:1rem;right:1rem;width:2.25rem;height:2.25rem;
   color:white;background:#000078;border:1px solid #ffffff80;border-radius:50%;
 }
@@ -59,7 +59,7 @@
   .meet-form {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 }
 @media(max-width:740px){
-  .co dialog.co-dialog:has(.meet-form) {width:min(94vw,32rem)}
+  .co dialog.co-dialog:has(> .meet-form) {width:min(94vw,32rem)}
   .meet-form {grid-template-columns:minmax(0,1fr);padding:1rem;gap:1rem}
   .meet-side {position:static}
   .meet-head {padding:1.1rem 3.4rem 1.1rem 1rem;gap:.65rem;background-size:25% auto,cover;background-position: right -1.65rem center,center}

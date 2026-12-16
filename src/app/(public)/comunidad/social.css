@@ -1,0 +1,284 @@
+.co .hub {
+  position: sticky;
+  z-index: 20;
+  background: #000057;
+  padding: 0.7rem 4%;
+  border-top: 1px solid #ffffff35;
+}
+.hub nav,
+.hub nav a,
+.hub nav button,
+.gamer-stats,
+.social-chat form,
+.rounds form,
+.awards {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+.hub nav {
+  max-width: 76rem;
+  margin: auto;
+}
+.hub nav a,
+.hub nav button {
+  position: relative;
+  flex: 1;
+  min-height: 3.2rem;
+  color: white;
+  font-family: var(--font-stencil), sans-serif;
+  font-size: 1.2rem;
+  border-radius: 3rem;
+  text-decoration: none;
+}
+.hub nav a:hover {
+  background: #2525ff;
+}
+.hub nav a[aria-current] {
+  background: var(--sun);
+  color: var(--blue);
+}
+.hub nav button {
+  flex: 0 0 3.2rem;
+  background: #3030ed;
+  cursor: pointer;
+}
+.hub nav b {
+  position: absolute;
+  top: -0.3rem;
+  right: -0.25rem;
+  background: var(--pink);
+  font: 800 0.78rem/1.45rem sans-serif;
+  min-width: 1.45rem;
+  border-radius: 2rem;
+}
+.co .hub ~ section {
+  display: none;
+  scroll-margin-top: 10rem;
+}
+.co .hub[data-current="jugadores"] ~ #jugadores,
+.co .hub[data-current="amistosos"] ~ #amistosos,
+.co .hub[data-current="torneos"] ~ #torneos,
+.co .hub[data-current="perfil"] ~ #perfil {
+  display: block;
+}
+.co .hub ~ section > .co-wrap {
+  padding-top: 2.2rem;
+}
+.co .inbox a {
+  display: grid;
+  gap: 0.2rem;
+  color: var(--blue);
+  padding: 0.85rem;
+  border-radius: 0.7rem;
+  background: #f1f2ff;
+  margin: 0.65rem 0;
+  font-size: 0.92rem;
+}
+.co .inbox .fresh {
+  border-left: 4px solid var(--pink);
+}
+.co .co-player .present {
+  color: #64eeff;
+}
+.co .co-person > div > .co-mini {
+  border: 0;
+  background: transparent;
+  color: white;
+  font:
+    900 1.65rem var(--font-stencil),
+    sans-serif;
+  padding: 0;
+  min-height: 2rem;
+  text-align: left;
+}
+.co .co-person > div > .co-mini:hover {
+  background: none !important;
+  color: yellow !important;
+}
+.co .co-dialog:has(> .gamer-sheet) {
+  padding: 0;
+}
+.co .co-dialog:has(> .gamer-sheet) > .co-close {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  color: white;
+}
+.gamer-sheet {
+  padding: 1.5rem;
+}
+.identity {
+  text-align: center;
+  margin: -1.5rem -1.5rem 1rem;
+  background:
+    linear-gradient(90deg, transparent, #000096da 40% 60%, transparent),
+    url(/trazos-liga.svg) center/cover,
+    var(--blue);
+  padding: 1.8rem 1rem;
+  color: white;
+}
+.identity h3 {
+  margin: 0.7rem 0 0.25rem;
+  text-shadow: 0 1px 6px navy;
+}
+.identity > b,
+.identity > img {
+  margin: auto;
+  border: 3px solid white;
+}
+.gamer-stats {
+  margin-bottom: 1rem;
+}
+.co .gamer-stats b,
+.co .awards b {
+  display: block;
+  width: auto;
+  height: auto;
+  background: #ededff;
+  padding: 0.5rem 0.75rem;
+  font:
+    750 0.92rem var(--font-body),
+    sans-serif;
+  border-radius: 0.6rem;
+}
+.co .awards b {
+  background: var(--sun);
+}
+.awards {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.co .gamer-sheet h4,
+.rounds h4 {
+  font-weight: 900;
+  margin: 1rem 0 0.45rem;
+}
+.co .gamer-sheet > .co-btn {
+  margin-top: 1.25rem;
+  width: 100%;
+}
+.co .social-chat [role="log"] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: #f2f3ff;
+  padding: 1rem;
+  border-radius: 0.9rem;
+  height: min(40dvh, 22rem);
+  overflow-y: auto;
+  margin: 1rem 0;
+}
+.co .social-chat [role="log"] > div {
+  max-width: 88%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.85rem 0.85rem 0.85rem 0;
+  background: white;
+  align-self: flex-start;
+  overflow-wrap: anywhere;
+}
+.co .social-chat [role="log"] .mine {
+  align-self: flex-end;
+  background: var(--blue);
+  color: white;
+  border-radius: 0.85rem 0.85rem 0 0.85rem;
+}
+.social-chat [role="log"] b {
+  display: block;
+  font-size: 0.78rem;
+  margin-bottom: 0.25rem;
+}
+.social-chat .mine b {
+  color: yellow;
+}
+.social-chat form input,
+.rounds select {
+  flex: 1;
+}
+.co .co-event .chat-open {
+  width: 100%;
+  background: #2727e5;
+  color: white;
+}
+.co .cup-cover {
+  display: grid;
+  align-content: end;
+  gap: 0.3rem;
+  aspect-ratio: 8/3;
+  background:
+    linear-gradient(0deg, #00004be8, transparent),
+    url(/trazos-liga.svg) center/cover,
+    #1515e5;
+  background-size: cover;
+  background-position: center;
+  border-radius: 0.75rem;
+  padding: 0.9rem;
+  color: white;
+}
+.cup-cover span {
+  color: yellow;
+  font-weight: 700;
+}
+.co .winner {
+  background: yellow;
+  color: navy;
+  border-radius: 0.6rem;
+  padding: 0.8rem;
+}
+.co .rounds .pair {
+  background: #efefff;
+  border-radius: 0.7rem;
+  margin: 0.6rem 0;
+  padding: 0.7rem;
+}
+.co .pair > div {
+  padding: 0.35rem 0.65rem;
+}
+.co .pair .won {
+  background: var(--blue);
+  color: yellow;
+  border-radius: 0.4rem;
+  font-weight: 800;
+}
+.rounds form {
+  margin-top: 0.5rem;
+}
+@media (max-width: 740px) {
+  .co .hub {
+    padding: 0.55rem 2%;
+  }
+  .hub nav {
+    gap: 0.12rem;
+  }
+  .hub nav a {
+    flex-direction: column;
+    font:
+      750 clamp(0.63rem, 2.85vw, 0.92rem) var(--font-body),
+      sans-serif;
+    gap: 0.15rem;
+    border-radius: 0.85rem;
+    min-height: 3.55rem;
+  }
+  .hub nav a svg {
+    font-size: 1.15rem;
+  }
+  .hub nav button {
+    flex-basis: 2.4rem;
+    min-height: 2.4rem;
+    font-size: 1rem;
+  }
+  .hub nav b {
+    top: -0.45rem;
+    right: 0;
+    font-size: 0.68rem;
+    min-width: 1.12rem;
+    line-height: 1.12rem;
+  }
+  .co .hub ~ section {
+    scroll-margin-top: 8.75rem;
+  }
+  .rounds form {
+    flex-wrap: wrap;
+  }
+}

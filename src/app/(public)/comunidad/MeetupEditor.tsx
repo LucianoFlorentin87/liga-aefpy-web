@@ -6,6 +6,7 @@ import { FaArrowRight, FaCalendarDays, FaDesktop, FaFutbol, FaPlaystation, FaShu
 import { Popup } from "./controls";
 import { change } from "./actions";
 import "./meetup.css";
+import { formats } from "./bracket";
 
 const icons: Record<string, typeof FaXbox> = { PlayStation: FaPlaystation, Xbox: FaXbox, PC: FaDesktop };
 
@@ -32,6 +33,8 @@ export function MeetupEditor({host, options, cup, guest}:{
   const [starts,setStarts]=useState("");
   const [ends,setEnds]=useState("");
   const [rules,setRules]=useState("");
+  const [format,setFormat]=useState(formats[0]);
+  const [prize,setPrize]=useState("");
   const title=guest?"Invitá a "+guest.alias:cup?"Organizá un torneo":"Publicá un amistoso";
   const label=guest?"Invitar ↗":cup?"＋ Crear torneo":"＋ Publicar amistoso";
   const maxMinutes=(cup?30:1)*1440;
@@ -58,6 +61,15 @@ export function MeetupEditor({host, options, cup, guest}:{
           })}</div>
         </fieldset>
         <div className="meet-cross"><FaShuffle/><span><b>Juego cruzado</b> · Activá esta opción en eFootball para jugar entre PlayStation, Xbox y PC.</span></div>
+        {cup&&<>
+          <label>Formato<select name="format" value={format} onChange={e=>setFormat(e.target.value)}>
+            {formats.map(f=><option key={f}>{f}</option>)}
+          </select></label>
+          <label>Premio opcional<input name="prize" maxLength={90} value={prize} onChange={e=>setPrize(e.target.value)} placeholder="Ej. Camiseta de la liga"/></label>
+          <label>Portada opcional · JPG, PNG o WebP de menos de 900 KB
+            <input name="cover" type="file" accept="image/png,image/jpeg,image/webp"/>
+          </label>
+        </>}
         {cup&&<fieldset><legend>Cupos <small>incluido el organizador</small></legend>
           <div className="meet-options meet-seats">
             {[4,8,16,32,64].map(n=><button type="button" key={n} aria-pressed={!custom&&capacity===String(n)} onClick={()=>{setCustom(false);setCapacity(String(n))}}>{n}</button>)}
@@ -87,6 +99,7 @@ export function MeetupEditor({host, options, cup, guest}:{
           <strong>Vista previa</strong>
           <h3>{name.trim()||(cup?"Tu torneo":"Tu amistoso")}</h3>
           <p>{guest?"Rival: "+guest.alias:"Organiza "+host}</p>
+          {cup&&<p>{format}{prize&&" · "+prize}</p>}
           <div className="meet-tags"><span><Device/> {platform}</span><span><FaUsers/> {cup?(capacity||"–")+" cupos":"1 vs. 1"}</span></div>
           <p><FaCalendarDays/> {pretty(starts)}{ends&&" → "+pretty(ends)}</p>
           {rules&&<p className="meet-rules">{rules}</p>}
