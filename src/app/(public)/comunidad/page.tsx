@@ -1,3 +1,4 @@
+import { canPlay, compatible, poolLabel } from "./platforms";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -51,7 +52,7 @@ export default async function Community({
         where: {
           ...visible,
           id: { ...visible.id, in: q.fav ? favorites : undefined },
-          platforms: q.platform ? { has: q.platform } : undefined,
+          platforms: q.platform ? { hasSome: compatible(q.platform) } : undefined,
           division: q.division ? Number(q.division) || 0 : undefined,
           availableUntil: q.online ? { gt: now } : undefined,
           alias: {
@@ -133,7 +134,7 @@ export default async function Community({
     return (
       <article className="co-event" key={e.id}>
         <div className="co-row">
-          <strong>{e.platform}</strong>
+          <strong>{e.platform} · {poolLabel(e.platform)}</strong>
           <small>
             {e.guestId
               ? "Invitación privada"
@@ -214,12 +215,12 @@ export default async function Community({
             <Gate id={id} />
           ) : (
             <>
-              <Task
+              {canPlay(e.platform, me.platforms) ? <Task
                 tab={tab}
                 target={e.id}
                 op="join"
                 label={e.tournament ? "Inscribirme ↗" : "Quiero jugar ↗"}
-              />
+              /> : <small>Requiere una plataforma compatible · {poolLabel(e.platform)}</small>}
               {e.guestId && (
                 <Task tab={tab} target={e.id} op="decline" label="Rechazar" />
               )}
@@ -303,7 +304,7 @@ export default async function Community({
             >
               <option value="">Todas las plataformas</option>
               {platforms.map((p) => (
-                <option key={p}>{p}</option>
+                <option key={p} value={p}>Compatible con {p}</option>
               ))}
             </select>
             <select

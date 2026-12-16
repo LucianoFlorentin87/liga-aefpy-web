@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { prisma } from "@/lib/db";
+import { compatible, canPlay } from "./platforms";
 import { viewer, platforms } from "./data";
 
 class Invalid extends Error {}
@@ -189,10 +190,10 @@ export async function change(form: FormData) {
                     where: {
                       id: target,
                       suspended: false,
-                      platforms: { has: platform },
+                      platforms: { hasSome: compatible(platform) },
                     },
                   }),
-                  "Elegí una plataforma que compartan.",
+                  "Elegí una plataforma compatible con tu rival.",
                 );
               const starts = new Date(value("starts") + "-03:00"),
                 ends = new Date(value("ends") + "-03:00");
@@ -276,8 +277,8 @@ export async function change(form: FormData) {
               );
               check(!(await hidden(event.entries.map((e) => e.gamerId))));
               check(
-                me.platforms.includes(event.platform),
-                "Agregá esta plataforma a tu perfil.",
+                canPlay(event.platform, me.platforms),
+                "Necesitás una plataforma compatible en tu perfil.",
               );
               check(
                 event.entries.length < event.capacity &&

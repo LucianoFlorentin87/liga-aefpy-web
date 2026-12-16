@@ -57,7 +57,7 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: .9rem;
-  align-items: start;
+  align-items: center; align-content: start;
   padding: 1.45rem 1.2rem;
   background: #000081;
   color: white;
@@ -68,18 +68,18 @@
 .play-links a:nth-child(2) { --accent: #ff0; }
 .play-links a:nth-child(3) { --accent: #ff338f; }
 .play-links a > svg:first-child { color: var(--accent); font-size: 1.65rem; }
-.play-links a > svg:last-child { border: 1px solid currentColor; padding: .42rem; width: 1.9rem; height: 1.9rem; color: #ff0; }
+.play-links a > svg:nth-child(3) { border: 1px solid currentColor; padding: .42rem; width: 1.9rem; height: 1.9rem; color: #ff0; }
 .play-links a > svg { border-radius: 50%; }
 .play-links a > svg:first-child { border-radius: 0; }
 .play-links h3 { color: white; font: 900 1.35rem/1.15 var(--font-stencil), sans-serif; }
-.play-links :is(p,li) { margin-top: .55rem; color: #e1e4ff; font-size: .94rem; line-height: 1.45; }
+.play-links p { margin-top: .55rem; color: #e1e4ff; font-size: .94rem; line-height: 1.45; }
 .play-links a:hover { background: #00005c; }
-.play-links a:hover > svg:last-child { color: #000096; background: #ff0; }
+.play-links a:hover > svg:nth-child(3) { color: #000096; background: #ff0; }
 .play-band a:focus-visible { outline: 3px solid white; outline-offset: 4px; }
 @media (max-width: 960px) {
   .play-links { grid-template-columns: 1fr; gap: .8rem; }
   .play-band .play-links a { padding: 1rem; align-items: center; border-top: 0; border-left: .3rem solid var(--accent); }
-  .play-links :is(p,li) { margin-top: .25rem; }
+  .play-links p { margin-top: .25rem; }
 }
 @media (max-width: 640px) {
   .play-band .container-page { padding-block: 2rem; }
@@ -92,5 +92,66 @@
   .play-band .play-intro a { font-size: .95rem; gap: .6rem; padding: .85rem 1rem; }
   .play-band .play-links a { padding: 1rem .8rem; gap: .7rem; }
   .play-links h3 { font-size: 1.2rem; }
-  .play-links :is(p,li) { font-size: .88rem; }
+  .play-links p { font-size: .88rem; }
+}
+
+.play-links a > :is(ul,p) { grid-column: 1/-1; min-width: 0; }
+.play-links a > p { margin: 0; }
+.play-links li {
+  display: grid;
+  align-content: center;
+  min-height: 5.25rem;
+  border-top: 1px solid #ffffff30;
+  padding-block: .7rem;
+  gap: .2rem;
+  color: #d2daff;
+  font-size: .86rem;
+}
+.play-links li b { color: white; display: block; font-size: 1rem; line-height: 1.3; }
+.play-links li:last-child { padding-bottom: 0; }
+.play-links .play-gamer { align-items: center; grid-template-columns: auto minmax(0,1fr) auto; gap: .85rem; }
+.play-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  background: #65efff;
+  color: #000071;
+  font-weight: 900;
+  font-size: 1.1rem;
+  border-radius: 50%;
+}
+.play-gamer:nth-child(2) .play-avatar { background: #ff94db; }
+.play-gamer:nth-child(3) .play-avatar { background: #ff0; }
+.play-avatar img { border-radius: inherit; width: 100%; height: 100%; object-fit: cover; }
+.play-avatar::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: .92rem;
+  height: .92rem;
+  border-radius: 50%;
+  border: 2px solid #000081;
+  background: #31ff99;
+}
+.play-game > div, .play-devices { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
+.play-devices { color: white; font-size: 1.08rem; flex: none; flex-wrap: wrap; max-width: 4.4rem; justify-content: flex-end; }
+.play-game > div:nth-child(2) { flex-wrap: wrap; }
+.play-game > div:nth-child(2) span:last-child { font-weight: 700; color: var(--accent); }
+.play-links a:nth-child(3) .play-game > div:nth-child(2) span:last-child { color: white; }
+.play-game progress { appearance: none; width: 100%; height: .36rem; border-radius: 1rem; overflow: hidden; background: #4141ad; margin-top: .15rem; }
+.play-game progress::-webkit-progress-bar { background: #4141ad; }
+.play-game progress::-webkit-progress-value { background: var(--accent); border-radius: 1rem; }
+.play-game progress::-moz-progress-bar { background: var(--accent); }
+@media(max-width: 1120px) {
+  .play-band .play-links a { padding: 1rem; gap: .7rem; }
+  .play-links h3 { font-size: 1.15rem; }
+  .play-links li { font-size: .8rem; min-height: 4.6rem; }
+}
+@media(max-width: 360px) {
+  .play-links h3 { font-size: 1.03rem; }
+  .play-links .play-gamer { gap: .5rem; }
+  .play-links li b { font-size: .92rem; }
 }

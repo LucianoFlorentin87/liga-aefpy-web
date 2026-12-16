@@ -1,3 +1,4 @@
+import { canPlay, poolLabel } from "./platforms";
 import type { Gamer } from "@prisma/client";
 import Link from "next/link";
 import { change } from "./actions";
@@ -45,9 +46,9 @@ export function Publish({
 }) {
   if (!me) return <Gate id={id} />;
   const options = me.platforms.filter(
-    (p) => !guest || guest.platforms.includes(p),
+    (p) => !guest || canPlay(p, guest.platforms),
   );
-  if (!options.length) return <small>Sin plataforma en común</small>;
+  if (!options.length) return <small>Sin plataformas compatibles</small>;
   const title = guest
     ? "Invitá a " + guest.alias
     : cup
@@ -78,13 +79,14 @@ export function Publish({
           />
         </label>
         <label>
-          Plataforma
+          Tu plataforma
           <select name="platform">
             {options.map((p) => (
-              <option key={p}>{p}</option>
+              <option key={p} value={p}>{p} · {poolLabel(p)}</option>
             ))}
           </select>
         </label>
+        <small>Con juego cruzado activo, PlayStation, Xbox y PC pueden jugar entre sí. Android e iOS juegan en el grupo móvil.</small>
         {cup && (
           <label>
             Cupos, incluido el organizador

@@ -3,7 +3,7 @@ import { requireActiveFan } from "@/lib/fan-auth";
 import { requireActiveUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-export const platforms = ["PlayStation", "Xbox", "PC", "Android", "iOS"];
+export { platforms } from "./platforms";
 export async function viewer() {
   const [fan, staff] = await Promise.all([
     requireActiveFan(),

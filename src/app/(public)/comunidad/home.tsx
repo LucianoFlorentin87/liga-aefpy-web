@@ -11,7 +11,7 @@ export async function CommunityHome() {
       where: { ...visible, availableUntil: { gt: now } },
       orderBy: { updatedAt: "desc" },
       take: 3,
-      select: { alias: true, platforms: true },
+      select: { alias: true, platforms: true, photo: true },
     }),
     prisma.meetup.findMany({
       where: {
@@ -34,11 +34,11 @@ export async function CommunityHome() {
     available
       .filter((e) => e.tournament === cup)
       .slice(0, 3)
-      .map((e) => e.title + " · " + e.platform + " · " + when(e.starts));
+      .map((e) => ({ title: e.title, platform: e.platform, date: when(e.starts), joined: e._count.entries, capacity: e.capacity }));
 
   return (
     <CommunityBanner
-      players={players.map((g) => g.alias + " · " + g.platforms.join(", "))}
+      players={players}
       matches={listings(false)}
       cups={listings(true)}
     />
