@@ -1,25 +1,25 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { canPlay, compatible, platforms } from "../src/app/(public)/comunidad/platforms";
+import { canPlay, compatible, platforms, supportedDevices } from "../src/app/(public)/comunidad/platforms";
 
-test("eFootball admite juego cruzado en consolas y PC", () => {
-  assert.ok(canPlay("Xbox", ["PlayStation"]));
-  assert.ok(canPlay("PlayStation", ["PC"]));
-  assert.ok(canPlay("PC", ["Android", "Xbox"]));
-});
-
-test("el grupo móvil admite iOS y Android y se separa de consola y PC", () => {
-  assert.ok(canPlay("Android", ["iOS"]));
-  assert.equal(canPlay("Xbox", ["Android", "iOS"]), false);
-  assert.equal(canPlay("iOS", ["PC"]), false);
-  assert.deepEqual(compatible("desconocida"), []);
-});
-
-test("la compatibilidad es simétrica para filtros e invitaciones", () => {
+test("PlayStation, Xbox y PC pueden jugar entre sí en ambas direcciones", () => {
+  assert.deepEqual(platforms, ["PlayStation", "Xbox", "PC"]);
   for (const a of platforms) {
-    assert.ok(canPlay(a, [a]));
-    for (const b of platforms) {
-      assert.equal(canPlay(a, [b]), canPlay(b, [a]));
-    }
+    for (const b of platforms) assert.ok(canPlay(a, [b]));
   }
+});
+
+test("los perfiles y convocatorias móviles quedan fuera de Comunidad", () => {
+  for (const device of ["Android", "iOS", "desconocida"]) {
+    assert.deepEqual(compatible(device), []);
+    assert.equal(canPlay(device, [device]), false);
+    assert.equal(canPlay(device, ["Xbox"]), false);
+    assert.equal(canPlay("PC", [device]), false);
+  }
+  assert.deepEqual(supportedDevices(["Android", "iOS"]), []);
+});
+
+test("los perfiles mixtos conservan las plataformas compatibles", () => {
+  assert.deepEqual(supportedDevices(["iOS", "Xbox", "PC"]), ["Xbox", "PC"]);
+  assert.ok(canPlay("PlayStation", ["Android", "Xbox"]));
 });

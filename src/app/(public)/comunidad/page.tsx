@@ -1,4 +1,4 @@
-import { canPlay, compatible, poolLabel } from "./platforms";
+import { canPlay, supportedDevices, poolLabel } from "./platforms";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -52,7 +52,7 @@ export default async function Community({
         where: {
           ...visible,
           id: { ...visible.id, in: q.fav ? favorites : undefined },
-          platforms: q.platform ? { hasSome: compatible(q.platform) } : undefined,
+          platforms: q.platform ? { has: q.platform } : visible.platforms,
           division: q.division ? Number(q.division) || 0 : undefined,
           availableUntil: q.online ? { gt: now } : undefined,
           alias: {
@@ -76,6 +76,7 @@ export default async function Community({
         ? prisma.meetup.findMany({
             where: {
               cancelled: false,
+              platform: { in: platforms },
               host: visible,
               entries: { every: { gamer: visible } },
               OR: [
@@ -102,12 +103,13 @@ export default async function Community({
         where: { ...visible, availableUntil: { gt: now } },
       }),
     ]);
-  const me = profile?.suspended ? null : profile;
+  const me = profile && !profile.suspended && supportedDevices(profile.platforms).length ? profile : null;
   const ratings = await prisma.entry.findMany({
     where: {
       score: { not: null },
       meetup: {
         cancelled: false,
+        platform: { in: platforms },
         tournament: false,
         entries: { some: { gamerId: { in: players.map((p) => p.id) } } },
       },
@@ -250,7 +252,7 @@ export default async function Community({
             <h1>
               Comunidad<span>.</span>
             </h1>
-            <p>Encontrá rivales, jugá amistosos y organizá tu propia copa.</p>
+            <p>Jugá amistosos y torneos con juego cruzado entre PlayStation, Xbox y PC.</p>
             <nav>
               {["Jugadores", "Amistosos", "Torneos", "Mi perfil"].map(
                 (s, i) => (
@@ -304,7 +306,7 @@ export default async function Community({
             >
               <option value="">Todas las plataformas</option>
               {platforms.map((p) => (
-                <option key={p} value={p}>Compatible con {p}</option>
+                <option key={p} value={p}>{p}</option>
               ))}
             </select>
             <select
@@ -371,7 +373,7 @@ export default async function Community({
                     )}
                     <div>
                       <h3>{g.alias}</h3>
-                      <span>{g.platforms.join(" · ")}</span>
+                      <span>{supportedDevices(g.platforms).join(" · ")}</span>
                     </div>
                   </div>
                   <p>
@@ -538,7 +540,8 @@ export default async function Community({
                     ? "Editar perfil y disponibilidad"
                     : "Completá tu perfil para participar"}
                 </summary>
-                <Profile me={me} />
+                {profile && !me && <p>Para participar, agregá PlayStation, Xbox o PC a tu perfil.</p>}
+                <Profile me={profile} />
               </details>
               {!!blocks.length && (
                 <details>

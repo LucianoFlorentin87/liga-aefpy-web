@@ -1,4 +1,4 @@
-import { canPlay, poolLabel } from "./platforms";
+import { canPlay, poolLabel, supportedDevices } from "./platforms";
 import type { Gamer } from "@prisma/client";
 import Link from "next/link";
 import { change } from "./actions";
@@ -45,7 +45,7 @@ export function Publish({
   cup?: boolean;
 }) {
   if (!me) return <Gate id={id} />;
-  const options = me.platforms.filter(
+  const options = supportedDevices(me.platforms).filter(
     (p) => !guest || canPlay(p, guest.platforms),
   );
   if (!options.length) return <small>Sin plataformas compatibles</small>;
@@ -86,7 +86,7 @@ export function Publish({
             ))}
           </select>
         </label>
-        <small>Con juego cruzado activo, PlayStation, Xbox y PC pueden jugar entre sí. Android e iOS juegan en el grupo móvil.</small>
+        <small>Con juego cruzado activo, PlayStation, Xbox y PC pueden jugar entre sí.</small>
         {cup && (
           <label>
             Cupos, incluido el organizador

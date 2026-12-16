@@ -1,3 +1,4 @@
+import { supportedDevices } from "./platforms";
 import { CommunityBanner } from "./CommunityBanner";
 import { prisma } from "@/lib/db";
 import { audience, openGames, when } from "./data";
@@ -38,7 +39,7 @@ export async function CommunityHome() {
 
   return (
     <CommunityBanner
-      players={players}
+      players={players.map(player => ({ ...player, platforms: supportedDevices(player.platforms) }))}
       matches={listings(false)}
       cups={listings(true)}
     />

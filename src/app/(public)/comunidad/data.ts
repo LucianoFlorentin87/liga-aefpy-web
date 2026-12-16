@@ -3,7 +3,8 @@ import { requireActiveFan } from "@/lib/fan-auth";
 import { requireActiveUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 
-export { platforms } from "./platforms";
+import { platforms } from "./platforms";
+export { platforms };
 export async function viewer() {
   const [fan, staff] = await Promise.all([
     requireActiveFan(),
@@ -27,7 +28,7 @@ export async function audience() {
   const hidden = links
     .filter((l) => l.kind === "block")
     .map((l) => (l.authorId === id ? l.targetId : l.authorId));
-  const visible = { suspended: false, id: { notIn: hidden } };
+  const visible = { suspended: false, platforms: { hasSome: platforms }, id: { notIn: hidden } };
   return { id, admin, visible, links };
 }
 export function openGames(
@@ -37,6 +38,7 @@ export function openGames(
   return {
     cancelled: false,
     guestId: null,
+    platform: { in: platforms },
     ends: { gt: now },
     host: visible,
     entries: { every: { gamer: visible } },
