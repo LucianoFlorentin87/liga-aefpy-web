@@ -1,6 +1,8 @@
-import Link from "next/link";
+import { CommunityBanner } from "./CommunityBanner";
 import { prisma } from "@/lib/db";
 import { audience, openGames, when } from "./data";
+import "./banner.css";
+
 export async function CommunityHome() {
   const { visible } = await audience();
   const now = new Date();
@@ -14,67 +16,31 @@ export async function CommunityHome() {
     prisma.meetup.findMany({
       where: {
         ...openGames(now, visible),
-        tournament: false,
-        entries: { every: { gamer: visible } },
+        OR: [{ tournament: false }, { starts: { gt: now } }],
       },
       orderBy: { starts: "asc" },
       select: {
         _count: { select: { entries: true } },
         title: true,
+        capacity: true,
+        tournament: true,
         platform: true,
         starts: true,
       },
     }),
   ]);
+  const available = events.filter((e) => e._count.entries < e.capacity);
+  const listings = (cup: boolean) =>
+    available
+      .filter((e) => e.tournament === cup)
+      .slice(0, 3)
+      .map((e) => e.title + " · " + e.platform + " · " + when(e.starts));
+
   return (
-    <section className="container-page arena-section">
-      <div className="arena-section-heading">
-        <div>
-          <p className="arena-overline">Comunidad</p>
-          <h2>¿Jugamos?</h2>
-        </div>
-        <Link className="arena-section-link" href="/comunidad">
-          Explorar comunidad
-        </Link>
-      </div>
-      <div className="grid gap-5 md:grid-cols-2">
-        {[
-          [
-            "Jugadores disponibles",
-            players.map((g) => g.alias + " · " + g.platforms.join(", ")),
-          ],
-          [
-            "Amistosos abiertos",
-            events
-              .filter((e) => e._count.entries < 2)
-              .slice(0, 3)
-              .map(
-                (e) => e.title + " · " + e.platform + " · " + when(e.starts),
-              ),
-          ],
-        ].map(([title, items], i) => (
-          <Link
-            key={i}
-            className="rounded-xl bg-[#1212bc] p-6 text-white"
-            href={i ? "/comunidad#amistosos" : "/comunidad#jugadores"}
-          >
-            <strong className="text-[#ffff00]">{title} ↗</strong>
-            {(items as string[]).length ? (
-              (items as string[]).map((line, index) => (
-                <p className="mt-2 break-words" key={index}>
-                  {line}
-                </p>
-              ))
-            ) : (
-              <p className="mt-2">
-                {i
-                  ? "Publicá un amistoso y encontrá rival."
-                  : "Creá tu perfil y compartí tu plataforma."}
-              </p>
-            )}
-          </Link>
-        ))}
-      </div>
-    </section>
+    <CommunityBanner
+      players={players.map((g) => g.alias + " · " + g.platforms.join(", "))}
+      matches={listings(false)}
+      cups={listings(true)}
+    />
   );
 }
