@@ -2,7 +2,15 @@ import { canPlay, supportedDevices, poolLabel } from "./platforms";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  FaGamepad, FaArrowRight, FaPlaystation, FaXbox, FaDesktop, FaFutbol, FaUserPlus, FaMagnifyingGlass, FaLayerGroup,
+  FaGamepad,
+  FaArrowRight,
+  FaPlaystation,
+  FaXbox,
+  FaDesktop,
+  FaFutbol,
+  FaUserPlus,
+  FaMagnifyingGlass,
+  FaLayerGroup,
   FaTrophy,
   FaClock,
   FaLocationDot,
@@ -16,12 +24,20 @@ import { Copy, Popup, Refresh } from "./controls";
 import { notices } from "./notices";
 import { change } from "./actions";
 import "./community.css";
+import { Hub, Chat } from "./Hub";
+import { Cup } from "./Cup";
+import "./social.css";
+import { when } from "./data";
 import { EventSummary } from "./EventSummary";
 
-const platformIcons = {PlayStation: FaPlaystation, Xbox: FaXbox, PC: FaDesktop};
-function Device({name}: {name: string}) {
+const platformIcons = {
+  PlayStation: FaPlaystation,
+  Xbox: FaXbox,
+  PC: FaDesktop,
+};
+function Device({ name }: { name: string }) {
   const Icon = platformIcons[name as keyof typeof platformIcons] ?? FaGamepad;
-  return <Icon aria-hidden="true"/>;
+  return <Icon aria-hidden="true" />;
 }
 
 export const metadata = { title: "Comunidad de eFootball" };
@@ -50,7 +66,13 @@ export default async function Community({
   const publicWhere = openGames(now, visible);
   const withPeople = {
     host: { select: { alias: true } },
-    entries: { include: { gamer: { select: { alias: true, gameId: true, photo: true, platforms: true } } } },
+    entries: {
+      include: {
+        gamer: {
+          select: { alias: true, gameId: true, photo: true, platforms: true },
+        },
+      },
+    },
   };
   const [profile, players, events, mine, blocks, reports, available] =
     await Promise.all([
@@ -86,9 +108,14 @@ export default async function Community({
               platform: { in: platforms },
               host: visible,
               entries: { every: { gamer: visible } },
-              OR: [
-                { entries: { some: { gamerId: id } } },
-                { guestId: id, ends: { gt: now } },
+              OR: [{ guestId: null }, { guest: { is: visible } }],
+              AND: [
+                {
+                  OR: [
+                    { entries: { some: { gamerId: id } } },
+                    { guestId: id, ends: { gt: now } },
+                  ],
+                },
               ],
             },
             include: withPeople,
@@ -110,7 +137,10 @@ export default async function Community({
         where: { ...visible, availableUntil: { gt: now } },
       }),
     ]);
-  const me = profile && !profile.suspended && supportedDevices(profile.platforms).length ? profile : null;
+  const me =
+    profile && !profile.suspended && supportedDevices(profile.platforms).length
+      ? profile
+      : null;
   const ratings = await prisma.entry.findMany({
     where: {
       score: { not: null },
@@ -136,13 +166,17 @@ export default async function Community({
   function eventCard(e: (typeof events)[number], personal = false) {
     const member = e.entries.some((a) => a.gamerId === id),
       owner = e.hostId === id,
-      ended = e.ends <= now;
+      ended = e.ends <= now || !!e.champion;
     const free = e.capacity - e.entries.length;
     const tab = personal ? "perfil" : e.tournament ? "torneos" : "amistosos";
     const rival = e.entries.find((a) => a.gamerId !== id);
     return (
       <article className="co-event" key={e.id}>
         <EventSummary event={e} viewer={id} now={now} />
+        {e.tournament && <Cup cup={e} viewer={id} now={now} tab={tab} />}
+        {!ended && !e.tournament && member && rival && (
+          <Chat match={e.id} rival={rival.gamer.alias} />
+        )}
         <div className="co-row">
           {ended ? (
             !e.tournament && rival && member ? (
@@ -169,6 +203,10 @@ export default async function Community({
                 </button>
               </form>
             ) : null
+          ) : e.tournament && e.starts <= now ? (
+            <small>
+              {e.champion ? "Torneo definido" : "Inscripción cerrada"}
+            </small>
           ) : member ? (
             <Task
               tab={tab}
@@ -178,18 +216,22 @@ export default async function Community({
             />
           ) : !free ? (
             "Completo"
-          ) : e.tournament && e.starts <= now ? (
-            "Inscripción cerrada"
           ) : !me ? (
             <Gate id={id} />
           ) : (
             <>
-              {canPlay(e.platform, me.platforms) ? <Task
-                tab={tab}
-                target={e.id}
-                op="join"
-                label={e.tournament ? "Inscribirme ↗" : "Quiero jugar ↗"}
-              /> : <small>Requiere una plataforma compatible · {poolLabel(e.platform)}</small>}
+              {canPlay(e.platform, me.platforms) ? (
+                <Task
+                  tab={tab}
+                  target={e.id}
+                  op="join"
+                  label={e.tournament ? "Inscribirme ↗" : "Quiero jugar ↗"}
+                />
+              ) : (
+                <small>
+                  Requiere una plataforma compatible · {poolLabel(e.platform)}
+                </small>
+              )}
               {e.guestId && (
                 <Task tab={tab} target={e.id} op="decline" label="Rechazar" />
               )}
@@ -204,10 +246,80 @@ export default async function Community({
       !e.tournament &&
       (e.entries.length < 2 || e.entries.some((a) => a.gamerId === id)),
   );
-  const cups = events.filter(e => e.tournament);
-  const openCount = matches.filter(e => e.entries.length < e.capacity).length;
-  const filtered = !!(q.search || q.platform || q.division || q.online || q.fav || page > 1);
+  const cups = events.filter((e) => e.tournament);
+  const activeCups = cups.filter((e) => !e.champion).length;
+  const openCount = matches.filter((e) => e.entries.length < e.capacity).length;
+  const filtered = !!(
+    q.search ||
+    q.platform ||
+    q.division ||
+    q.online ||
+    q.fav ||
+    page > 1
+  );
   const profileLink = id ? "#perfil" : "/cuenta/registro?comunidad=1";
+  const alerts: {
+    key: string;
+    title: string;
+    detail: string;
+    unread: boolean;
+  }[] = [];
+  for (const e of mine) {
+    if (e.ends <= now) continue;
+    const add = (type: string, title: string) => {
+      const key = e.id + ":" + type;
+      alerts.push({
+        key,
+        title,
+        detail: e.title + " · " + when(e.starts),
+        unread: !profile?.seenAlerts.includes(key),
+      });
+    };
+    const member = e.entries.some((a) => a.gamerId === id);
+    if (!member && e.guestId === id) {
+      add("invite", e.host.alias + " te desafió");
+      continue;
+    }
+    if (!member) continue;
+    if (e.hostId === id && !e.tournament && e.entries.length === 2) {
+      const rival = e.entries.find((a) => a.gamerId !== id);
+      if (rival)
+        add(
+          "accepted" + Number(rival.joinedAt),
+          rival.gamer.alias + " aceptó el desafío",
+        );
+    }
+    if (e.tournament && !e.champion && e.capacity === e.entries.length)
+      add("full", "Torneo completo");
+    if (+e.starts > +now && +e.starts - +now <= 900000)
+      add("soon", "Empieza en menos de 15 minutos");
+    const winner = e.entries.find((a) => a.gamerId === e.champion);
+    if (winner) add("winner", "Campeón: " + winner.gamer.alias);
+  }
+  const ids = players.slice(0, 6).map((p) => p.id);
+  const history = await prisma.meetup.findMany({
+    where: {
+      cancelled: false,
+      guestId: null,
+      platform: { in: platforms },
+      host: visible,
+      OR: [{ ends: { lte: now } }, { champion: { not: null } }],
+      entries: { some: { gamerId: { in: ids } }, every: { gamer: visible } },
+    },
+    select: {
+      title: true,
+      starts: true,
+      champion: true,
+      tournament: true,
+      entries: { select: { gamerId: true } },
+    },
+    orderBy: { starts: "desc" },
+  });
+  const hosts = await prisma.meetup.groupBy({
+    by: ["hostId"],
+    where: { cancelled: false, tournament: true, hostId: { in: ids } },
+    _count: true,
+  });
   return (
     <div className="co">
       <Refresh
@@ -218,25 +330,74 @@ export default async function Community({
         <div className="co-wrap">
           <div className="co-lead">
             <strong>Liga AEFPY &nbsp; / &nbsp; eFootball</strong>
-            <h1>Comunidad<span>.</span></h1>
-            <p>Encontrá rivales y organizá torneos con juego cruzado entre PlayStation, Xbox y PC.</p>
+            <h1>
+              Comunidad<span>.</span>
+            </h1>
+            <p>
+              {me
+                ? "Con «Jugá ahora» invitás a un rival disponible. Priorizamos tu división. Si acepta, coordinan por chat."
+                : "Encontrá rivales y organizá torneos con juego cruzado entre PlayStation, Xbox y PC."}
+            </p>
             <div className="co-entry">
-              <a className="co-btn" href={profileLink}>{profile ? "Mi perfil gamer" : "Crear mi perfil"} <FaArrowRight aria-hidden="true"/></a>
+              {me ? (
+                <form action={change}>
+                  <input type="hidden" name="tab" value="perfil" />
+                  <button
+                    className="co-btn"
+                    name="op"
+                    value="quick"
+                    title="Enviar una invitación rápida a un rival disponible"
+                  >
+                    <FaGamepad /> Jugá ahora
+                  </button>
+                </form>
+              ) : (
+                <a className="co-btn" href={profileLink}>
+                  Crear mi perfil <FaArrowRight aria-hidden="true" />
+                </a>
+              )}
               <a href="#jugadores">Buscar jugadores ↓</a>
             </div>
           </div>
-          <div className="co-art" aria-hidden="true"><FaGamepad/></div>
+          <div className="co-art" aria-hidden="true">
+            <FaGamepad />
+          </div>
           <nav aria-label="Actividad de la comunidad">
             {[
-              {href:"#jugadores",icon:FaUserGroup,count:available,label:available===1?"Jugador disponible":"Jugadores disponibles"},
-              {href:"#amistosos",icon:FaFutbol,count:openCount,label:openCount===1?"Amistoso abierto":"Amistosos abiertos"},
-              {href:"#torneos",icon:FaTrophy,count:cups.length,label:cups.length===1?"Torneo activo":"Torneos activos"}
-            ].map(({href,icon:Icon,count,label})=>(
-              <a href={href} key={href}><Icon aria-hidden="true"/><b>{count}</b><span>{label}</span><FaArrowRight aria-hidden="true"/></a>
+              {
+                href: "#jugadores",
+                icon: FaUserGroup,
+                count: available,
+                label:
+                  available === 1
+                    ? "Jugador disponible"
+                    : "Jugadores disponibles",
+              },
+              {
+                href: "#amistosos",
+                icon: FaFutbol,
+                count: openCount,
+                label:
+                  openCount === 1 ? "Amistoso abierto" : "Amistosos abiertos",
+              },
+              {
+                href: "#torneos",
+                icon: FaTrophy,
+                count: activeCups,
+                label: activeCups === 1 ? "Torneo activo" : "Torneos activos",
+              },
+            ].map(({ href, icon: Icon, count, label }) => (
+              <a href={href} key={href}>
+                <Icon aria-hidden="true" />
+                <b>{count}</b>
+                <span>{label}</span>
+                <FaArrowRight aria-hidden="true" />
+              </a>
             ))}
           </nav>
         </div>
       </section>
+      <Hub signed={!!me} alerts={alerts} />
       <section id="jugadores">
         <div className="co-wrap">
           <div className="co-head">
@@ -244,15 +405,28 @@ export default async function Community({
               <strong className="co-online">Directorio de la liga</strong>
               <h2>Buscá jugadores.</h2>
             </div>
-            <a className="co-btn" href="#perfil">{me ? "Mi perfil gamer" : "＋ Sumate a la comunidad"}</a>
+            <a className="co-btn" href="#perfil">
+              {me ? "Mi perfil gamer" : "＋ Sumate a la comunidad"}
+            </a>
           </div>
           <form className="co-filter" action="/comunidad#jugadores">
             <fieldset>
               <legend className="sr-only">Plataforma</legend>
-              {["", ...platforms].map(p => (
+              {["", ...platforms].map((p) => (
                 <label key={p}>
-                  <input type="radio" className="sr-only" name="platform" value={p} defaultChecked={(q.platform??"")===p}/>
-                  {p ? <Device name={p}/> : <FaLayerGroup aria-hidden="true"/>}{p || "Todas"}
+                  <input
+                    type="radio"
+                    className="sr-only"
+                    name="platform"
+                    value={p}
+                    defaultChecked={(q.platform ?? "") === p}
+                  />
+                  {p ? (
+                    <Device name={p} />
+                  ) : (
+                    <FaLayerGroup aria-hidden="true" />
+                  )}
+                  {p || "Todas"}
                 </label>
               ))}
             </fieldset>
@@ -289,7 +463,9 @@ export default async function Community({
                 Favoritos
               </label>
             )}
-            <button className="co-btn"><FaMagnifyingGlass aria-hidden="true"/> Filtrar</button>
+            <button className="co-btn">
+              <FaMagnifyingGlass aria-hidden="true" /> Filtrar
+            </button>
             <Link href="/comunidad#jugadores">Limpiar</Link>
           </form>
           <div className="co-grid">
@@ -301,16 +477,47 @@ export default async function Community({
                   r.gamerId !== g.id &&
                   r.meetup.entries.some((a) => a.gamerId === g.id),
               );
+              const recent = history.filter(
+                (h) =>
+                  h.entries.length > 1 &&
+                  h.entries.some((a) => a.gamerId === g.id),
+              );
+              const played = recent.filter((h) => !h.tournament).length;
+              const rating = scores.length
+                ? scores.reduce((s, r) => s + Number(r.score), 0) /
+                  scores.length
+                : 0;
+              const awards = [
+                played >= 1 && "Debutante",
+                played >= 10 && "Jugador activo",
+                played >= 50 && "Veterano",
+                rating >= 4.5 && scores.length >= 3 && "Juego limpio",
+                recent.some((h) => h.champion === g.id) && "Campeón",
+                (hosts.find((h) => h.hostId === g.id)?._count ?? 0) >= 5 &&
+                  "Organizador",
+              ].filter(Boolean);
+              const present =
+                g.id === id || (!!g.lastSeen && +now - +g.lastSeen < 120000);
               return (
                 <article className="co-player" key={g.id}>
                   <div className="co-row">
-                    <small className={online ? "live" : ""}>
-                      ● {online ? "Disponible" : "Sin disponibilidad"}
+                    <small
+                      className={online ? "live" : present ? "present" : ""}
+                    >
+                      ●{" "}
+                      {online
+                        ? "Disponible"
+                        : present
+                          ? "En línea"
+                          : "Desconectado"}
                     </small>
                     <small>
                       {g.division ? "DIV. " + g.division : "Sin división"}
                     </small>
                   </div>
+                  {!present && !online && g.lastSeen && (
+                    <small>Última conexión · {when(g.lastSeen)}</small>
+                  )}
                   <div className="co-person">
                     {g.photo ? (
                       <Image
@@ -326,8 +533,71 @@ export default async function Community({
                       </b>
                     )}
                     <div>
-                      <h3>{g.alias}</h3>
-                      <span className="co-devices">{supportedDevices(g.platforms).map(p=><span key={p}><Device name={p}/> {p}</span>)}</span>
+                      <Popup
+                        small
+                        label={g.alias + " ↗"}
+                        title={"Perfil de " + g.alias}
+                        customHeader
+                      >
+                        <div className="gamer-sheet">
+                          <div className="identity">
+                            {g.photo ? (
+                              <Image
+                                unoptimized
+                                src={g.photo}
+                                width={70}
+                                height={70}
+                                alt=""
+                              />
+                            ) : (
+                              <b>{g.alias.slice(0, 2).toUpperCase()}</b>
+                            )}
+                            <h3>{g.alias}</h3>
+                            <span>
+                              {supportedDevices(g.platforms).join(" · ")} ·{" "}
+                              {g.division
+                                ? "Div. " + g.division
+                                : "Sin división"}
+                            </span>
+                          </div>
+                          <div className="gamer-stats">
+                            <b>{played} amistosos</b>
+                            <b>
+                              ★{" "}
+                              {rating ? rating.toFixed(1) + "/5" : "Sin votos"}
+                            </b>
+                          </div>
+                          <p>
+                            {[g.city, g.country, g.hours]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </p>
+                          <h4>Insignias</h4>
+                          <div className="awards">
+                            {awards.length
+                              ? awards.map((a) => <b key={String(a)}>★ {a}</b>)
+                              : "Sin insignias todavía"}
+                          </div>
+                          <h4>Historial público</h4>
+                          {recent.length ? (
+                            recent.slice(0, 5).map((h, i) => (
+                              <p key={i}>
+                                {h.title} · {when(h.starts)}
+                              </p>
+                            ))
+                          ) : (
+                            <p>Sin encuentros finalizados.</p>
+                          )}
+                          {g.id !== id && <Publish me={me} id={id} guest={g} />}
+                        </div>
+                      </Popup>
+                      <span className="co-devices">
+                        {supportedDevices(g.platforms).map((p) => (
+                          <span key={p}>
+                            <Device name={p} /> {p}
+                          </span>
+                        ))}
+                      </span>
                     </div>
                   </div>
                   <p>
@@ -412,12 +682,32 @@ export default async function Community({
           </div>
           {!players.length && (
             <div className="co-empty">
-              {filtered ? <FaMagnifyingGlass aria-hidden="true"/> : <FaUserPlus aria-hidden="true"/>}
+              {filtered ? (
+                <FaMagnifyingGlass aria-hidden="true" />
+              ) : (
+                <FaUserPlus aria-hidden="true" />
+              )}
               <div>
-                <h3>{filtered ? "Sin coincidencias" : "Sé el primero en la cancha."}</h3>
-                <p>{filtered ? "Probá con otro apodo o ampliá la búsqueda." : "Compartí tu ID de eFootball, tu plataforma y tus horarios para recibir invitaciones."}</p>
+                <h3>
+                  {filtered
+                    ? "Sin coincidencias"
+                    : "Sé el primero en la cancha."}
+                </h3>
+                <p>
+                  {filtered
+                    ? "Probá con otro apodo o ampliá la búsqueda."
+                    : "Compartí tu ID de eFootball, tu plataforma y tus horarios para recibir invitaciones."}
+                </p>
               </div>
-              {filtered ? <Link className="co-btn" href="/comunidad#jugadores">Ver todos</Link> : <a className="co-btn" href={profileLink}>Crear mi perfil ↗</a>}
+              {filtered ? (
+                <Link className="co-btn" href="/comunidad#jugadores">
+                  Ver todos
+                </Link>
+              ) : (
+                <a className="co-btn" href={profileLink}>
+                  Crear mi perfil ↗
+                </a>
+              )}
             </div>
           )}
           <div className="co-row">
@@ -448,12 +738,33 @@ export default async function Community({
               <div className="co-grid">{list.map((e) => eventCard(e))}</div>
               {!list.length && (
                 <div className="co-empty">
-                  {cup ? <FaTrophy aria-hidden="true"/> : <FaFutbol aria-hidden="true"/>}
+                  {cup ? (
+                    <FaTrophy aria-hidden="true" />
+                  ) : (
+                    <FaFutbol aria-hidden="true" />
+                  )}
                   <div>
-                    <h3>{cup ? "Organizá la primera copa." : "¿Quién se prende a un duelo?"}</h3>
-                    <p>{cup ? "Definí las reglas, elegí la fecha y abrí hasta 64 cupos." : "Todavía no hay amistosos abiertos. Proponé un horario y un modo de juego."}</p>
+                    <h3>
+                      {cup
+                        ? "Organizá la primera copa."
+                        : "¿Quién se prende a un duelo?"}
+                    </h3>
+                    <p>
+                      {cup
+                        ? "Definí las reglas, elegí la fecha y abrí hasta 64 cupos."
+                        : "Todavía no hay amistosos abiertos. Proponé un horario y un modo de juego."}
+                    </p>
                   </div>
-                  {me ? <Publish me={me} id={id} cup={cup}/> : <a className="co-btn" href={id ? "#perfil" : "/cuenta/login?comunidad=1"}>{cup ? "Crear torneo" : "Publicar amistoso"} ↗</a>}
+                  {me ? (
+                    <Publish me={me} id={id} cup={cup} />
+                  ) : (
+                    <a
+                      className="co-btn"
+                      href={id ? "#perfil" : "/cuenta/login?comunidad=1"}
+                    >
+                      {cup ? "Crear torneo" : "Publicar amistoso"} ↗
+                    </a>
+                  )}
                 </div>
               )}
             </div>
@@ -462,9 +773,16 @@ export default async function Community({
       })}
       <section id="perfil">
         <div className="co-wrap">
-          <strong><FaGamepad aria-hidden="true"/> Tu cuenta</strong>
+          <strong>
+            <FaGamepad aria-hidden="true" /> Tu cuenta
+          </strong>
           <h2>Mi perfil gamer.</h2>
-          {!id && <p>Ingresá con tu cuenta de hincha para gestionar invitaciones, favoritos y partidas.</p>}
+          {!id && (
+            <p>
+              Ingresá con tu cuenta de hincha para gestionar invitaciones,
+              favoritos y partidas.
+            </p>
+          )}
           {admin && (
             <details>
               <summary>Moderación · {reports.length} reportes</summary>
@@ -504,7 +822,11 @@ export default async function Community({
                     ? "Editar perfil y disponibilidad"
                     : "Completá tu perfil para participar"}
                 </summary>
-                {profile && !me && <p>Para participar, agregá PlayStation, Xbox o PC a tu perfil.</p>}
+                {profile && !me && (
+                  <p>
+                    Para participar, agregá PlayStation, Xbox o PC a tu perfil.
+                  </p>
+                )}
                 <Profile me={profile} />
               </details>
               {!!blocks.length && (
@@ -531,12 +853,12 @@ export default async function Community({
                     </h3>
                     <div className="co-grid">
                       {mine
-                        .filter((e) => e.ends <= now === past)
+                        .filter((e) => (e.ends <= now || !!e.champion) === past)
                         .map((e) => eventCard(e, true))}
                     </div>
-                    {!mine.some((e) => e.ends <= now === past) && (
-                      <p>Todavía no hay partidas.</p>
-                    )}
+                    {!mine.some(
+                      (e) => (e.ends <= now || !!e.champion) === past,
+                    ) && <p>Todavía no hay partidas.</p>}
                   </div>
                 ))}
             </>

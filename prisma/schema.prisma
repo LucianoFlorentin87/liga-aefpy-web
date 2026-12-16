@@ -788,6 +788,9 @@ model Gamer {
   division Int
   hours String
   availableUntil DateTime?
+  lastSeen DateTime?
+  seenAlerts String[] @default([])
+  messages GameMessage[]
   photo String?
   suspended Boolean @default(false)
   updatedAt DateTime @updatedAt
@@ -811,6 +814,12 @@ model GamerLink {
 }
 
 model Meetup {
+  format String @default("Libre")
+  prize String?
+  cover String?
+  winners String[] @default([])
+  champion String?
+  messages GameMessage[]
   id String @id @default(cuid())
   hostId String
   host Gamer @relation(fields:[hostId], references:[id],onDelete:Cascade)
@@ -831,6 +840,7 @@ model Meetup {
 }
 
 model Entry {
+  joinedAt DateTime @default(now())
   gamerId String
   meetupId String
   gamer Gamer @relation(fields:[gamerId], references:[id],onDelete:Cascade)
@@ -838,4 +848,16 @@ model Entry {
   score Int?
   @@id([meetupId,gamerId])
   @@index([gamerId])
+}
+
+model GameMessage {
+  id String @id @default(cuid())
+  meetupId String
+  meetup Meetup @relation(fields:[meetupId],references:[id],onDelete:Cascade)
+  senderId String
+  sender Gamer @relation(fields:[senderId],references:[id],onDelete:Cascade)
+  body String
+  sentAt DateTime @default(now())
+  @@index([meetupId,sentAt])
+  @@index([senderId])
 }
