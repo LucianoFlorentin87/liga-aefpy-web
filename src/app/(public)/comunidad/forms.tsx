@@ -2,7 +2,7 @@ import { canPlay, poolLabel, supportedDevices } from "./platforms";
 import type { Gamer } from "@prisma/client";
 import Link from "next/link";
 import { change } from "./actions";
-import { platforms } from "./data";
+import { ProfileEditor } from "./ProfileEditor";
 import { Popup } from "./controls";
 
 export function Gate({ id }: { id: string | null }) {
@@ -132,109 +132,11 @@ export function Publish({
   );
 }
 export function Profile({ me }: { me: Gamer | null }) {
-  return (
-    <form action={change} className="co-fields co-profile">
-      <input type="hidden" name="tab" value="perfil" />
-      <label>
-        Apodo
-        <input
-          name="alias"
-          required
-          minLength={2}
-          maxLength={24}
-          defaultValue={me?.alias}
-        />
-      </label>
-      <label>
-        ID de eFootball
-        <input
-          name="gameId"
-          required
-          minLength={2}
-          maxLength={48}
-          defaultValue={me?.gameId}
-        />
-      </label>
-      <label>
-        País
-        <input
-          name="country"
-          maxLength={40}
-          required
-          defaultValue={me?.country ?? "Paraguay"}
-        />
-      </label>
-      <label>
-        Ciudad (opcional)
-        <input name="city" maxLength={40} defaultValue={me?.city} />
-      </label>
-      <label>
-        División
-        <select name="division" defaultValue={me?.division ?? 0}>
-          <option value="0">Sin división</option>
-          {Array.from({ length: 10 }, (_, i) => (
-            <option key={i} value={i + 1}>
-              División {i + 1}
-            </option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Horario habitual
-        <input
-          name="hours"
-          required
-          maxLength={60}
-          placeholder="Lun a vie, 19 a 22 h"
-          defaultValue={me?.hours}
-        />
-      </label>
-      <fieldset>
-        <legend>Plataformas</legend>
-        {platforms.map((p) => (
-          <label key={p}>
-            <input
-              type="checkbox"
-              name="platform"
-              value={p}
-              defaultChecked={me?.platforms.includes(p)}
-            />{" "}
-            {p}
-          </label>
-        ))}
-      </fieldset>
-      <label>
-        Foto opcional · JPG, PNG o WebP hasta 900 KB
-        <input
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          name="photo"
-        />
-      </label>
-      {me?.photo && (
-        <label>
-          <input type="checkbox" name="remove" /> Quitar foto
-        </label>
-      )}
-      <label>
-        <input
-          type="checkbox"
-          name="available"
-          defaultChecked={
-            !!me?.availableUntil && me.availableUntil > new Date()
-          }
-        />{" "}
-        Disponible para jugar durante 2 horas
-      </label>
-      <small>
-        Tu perfil será público. Solo quienes inicien sesión podrán ver tu ID.
-        Evitá publicar datos personales.
-      </small>
-      <button className="co-btn" name="op" value="profile">
-        Guardar perfil
-      </button>
-    </form>
-  );
+  const info = me && {
+    alias: me.alias, gameId: me.gameId, country: me.country, city: me.city,
+    hours: me.hours, division: me.division, platforms: me.platforms, photo: me.photo,
+  };
+  return <ProfileEditor me={info} initialAvailable={!!me?.availableUntil && me.availableUntil > new Date()} />;
 }
 export function Login() {
   return (

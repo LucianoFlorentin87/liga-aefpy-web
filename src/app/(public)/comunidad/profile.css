@@ -1,0 +1,79 @@
+.gp {
+  display:grid;
+  grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);
+  gap:clamp(1rem,3vw,3rem);
+  margin:1rem 0 2rem;
+  align-items:start;
+}
+.gp-side {grid-column:2;grid-row:1;text-align:center;min-width:0}
+.gp-card {
+  color:white;
+  padding:1.35rem;
+  border-radius:1rem;
+  background:url(/trazos-liga.svg) center 12%/100% 50% no-repeat,radial-gradient(ellipse at 50% 35%,#3434ff, #000096 75%);
+  overflow-wrap:anywhere;
+}
+.gp-top,.gp-badges,.gp-photo,.gp-choices,.gp-choices label,.gp-switch,.gp-info p {
+  display:flex;align-items:center;gap:.55rem;
+}
+.gp-top {justify-content:space-between}
+.gp-top strong,.gp-info svg,.gp-id {color:var(--sun)}
+.gp-top span,.gp-badges span {border-radius:2rem;padding:.27rem .75rem;font-size:.86rem;font-weight:750;background:#ffffff24}
+.gp-top span {background:var(--sun);color:var(--blue)}
+.gp-avatar {
+  display:grid;place-items:center;margin:1.25rem auto .85rem;
+  width:6.5rem;aspect-ratio:1;border-radius:50%;border:4px solid white;
+  background:#36f3ff center/cover;color:var(--blue);font-size:2.2rem;font-weight:950;
+  box-shadow:0 0 0 5px #ffffff38;
+}
+.co #perfil .gp-card h3 {color:white;font-size:2rem;margin:0}
+.gp-id {margin:.25rem 0 1rem;font-weight:700}
+.gp-badges,.gp-photo {justify-content:center;flex-wrap:wrap}
+.gp-info {border-block:1px solid #ffffff45;padding:.85rem 0;margin:1rem 0;text-align:left}
+.gp-info svg {flex:none}
+.gp-info p+p {margin-top:.4rem}
+.gp-live {color:#58ffbf}
+.gp-photo {margin:1rem 0 .35rem}
+.gp-photo label,.gp-photo button,.gp-choices label,.gp-switch {
+  position:relative;cursor:pointer;font-weight:750;
+}
+.gp-photo label,.gp-photo button {padding:.65rem 1rem;border-radius:2rem}
+.gp-photo label {background:var(--blue);color:white;overflow:hidden}
+.gp small {font-size:.85rem;color:#48486b;font-weight:500}
+.gp [role=alert] {color:#ae0039}
+.gp .gp-fields {margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:.95rem}
+.gp-fields>*:nth-child(n+5) {grid-column:1/-1;min-width:0}
+.gp legend {margin-bottom:.45rem}
+.gp-choices label {
+  flex:1;justify-content:center;min-height:2.8rem;
+  border:1px solid #adadd6;border-radius:.65rem;
+}
+.gp-choices label:has(:checked) {background:var(--blue);color:white;border-color:var(--blue)}
+.gp-choices label:has(:checked) svg {color:var(--sun)}
+.gp-ranks {display:grid;grid-template-columns:2.6fr repeat(10,1fr);gap:.32rem}
+.gp-ranks label:first-child {font-size:.83rem}
+.co .gp input:is([type=radio],[type=checkbox],[type=file]) {
+  position:absolute;inset:0;width:100%;height:100%;padding:0;margin:0;min-height:0;opacity:0;cursor:pointer;
+}
+.gp label:has(input:focus-visible) {outline:3px solid #3b64ff;outline-offset:3px}
+.gp-switch {background:#f2f3ff;border-radius:.75rem;padding:1rem}
+.gp-switch span {flex:none;display:flex;border-radius:2rem;width:3.1rem;background:#606084;padding:.22rem}
+.gp-switch span:before {content:"";background:white;width:1.3rem;height:1.3rem;border-radius:50%}
+.gp-switch:has(:checked) span {background:#008455;justify-content:flex-end}
+.co #perfil .gp-save {width:100%;min-height:3.4rem;font-size:1.25rem;gap:.7rem}
+.co #perfil .gp-save svg {color:yellow}
+@media(max-width:1050px){
+  .gp-ranks {grid-template-columns:repeat(6,1fr)}
+  .gp-ranks label:first-child {grid-column:span 2}
+}
+@media(max-width:850px){
+  .gp {grid-template-columns:minmax(0,1fr)}
+  .gp-side {grid-column:1;width:min(100%,28rem);margin:auto}
+}
+@media(max-width:560px){
+  .gp .gp-fields {grid-template-columns:minmax(0,1fr)}
+  .gp-choices {font-size:.85rem;gap:.32rem}
+  .gp-choices:not(.gp-ranks) label {flex:auto;gap:.3rem}
+  .gp-card {padding:1rem}
+  .gp-switch {font-size:.9rem}
+}
