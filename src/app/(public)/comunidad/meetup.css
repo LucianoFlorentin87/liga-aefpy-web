@@ -1,0 +1,72 @@
+.co dialog.co-dialog:has(.meet-form) {
+  width:min(94vw,59rem);
+  max-height:94dvh;
+  padding:0;
+  color:var(--blue);
+  background:white;
+  overscroll-behavior:contain;
+}
+.co .co-dialog:has(.meet-form) .co-close {
+  position:absolute;top:1rem;right:1rem;width:2.25rem;height:2.25rem;
+  color:white;background:#000078;border:1px solid #ffffff80;border-radius:50%;
+}
+.meet-head {
+  background:url(/trazos-liga.svg) right center/48% auto no-repeat,linear-gradient(105deg,#000080,#2727ef);
+  display:flex;align-items:center;gap:1rem;color:white;padding:1.35rem 4rem 1.35rem 1.6rem;
+}
+.meet-head>svg {font-size:2.8rem;flex:none;color:var(--sun)}
+.meet-head strong,.meet-form aside strong,.meet-form aside svg {color:var(--sun)}
+.co .meet-head h3 {font-size:clamp(1.45rem,3vw,2.1rem);margin:.25rem 0 0}
+.meet-form {display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);padding:1.5rem;gap:1.5rem;align-items:start}
+.meet-form .meet-inputs {margin:0;gap:.8rem;min-width:0}
+.meet-form fieldset {min-width:0}
+.meet-form legend {margin-bottom:.35rem}
+.meet-form small {font-weight:500;color:#484875;margin-left:.4rem}
+.meet-form [role=alert] {color:#a00030}
+.meet-options,.meet-times,.meet-cross,.meet-tags {display:flex;gap:.5rem}
+.meet-options label,.meet-options button {
+  display:flex;justify-content:center;align-items:center;gap:.5rem;
+  flex:1;position:relative;min-height:2.75rem;cursor:pointer;
+  border:1px solid #b6b6d9;border-radius:.6rem;font-weight:750;
+}
+.co .meet-options input[type=radio] {
+  position:absolute;inset:0;margin:0;opacity:0;height:100%;min-height:0;cursor:pointer;
+}
+.meet-options label:has(:focus-visible) {outline:3px solid #5050ff;outline-offset:2px}
+.meet-options label:has(:checked),.meet-options button[aria-pressed=true] {
+  color:white;background:var(--blue);border-color:var(--blue);
+}
+.meet-options label:has(:checked) svg {color:var(--sun)}
+.co .meet-seats input[type=number] {width:4.5rem;margin:0;padding:.4rem;text-align:center}
+.meet-cross {padding:.7rem;background:#eff1ff;border-radius:.55rem;font-size:.85rem;font-weight:500;align-items:center}
+.meet-cross svg {flex:none;font-size:1.2rem}
+.meet-times label {flex:1;font-size:.88rem}
+.co .meet-times input[type=datetime-local] {font-size:1rem;padding:.45rem;height:2.85rem;box-sizing:border-box}
+.meet-form textarea {resize:vertical}
+.meet-side {position:sticky;top:1rem}
+.meet-form aside {
+  background:repeating-linear-gradient(125deg,transparent 0 26px,#ffffff08 27px 29px),linear-gradient(145deg,#2222e8,#000076);
+  padding:1.35rem;border-top:4px solid var(--pink);border-radius:.9rem;
+  color:white;overflow-wrap:anywhere;font-size:.93rem;
+}
+.co .meet-form aside h3 {margin:.85rem 0 .35rem;font-size:1.8rem;color:white}
+.meet-tags {flex-wrap:wrap;margin:1rem 0}
+.meet-tags span {border-radius:2rem;background:#ffffff24;padding:.32rem .7rem;font-weight:700;font-size:.85rem}
+.meet-rules {margin-top:1rem;border-top:1px solid #ffffff52;padding-top:1rem;white-space:pre-wrap}
+.co .co-dialog .meet-side .co-btn {background:var(--blue);color:var(--sun);width:100%;min-height:3.3rem;margin-top:1rem;font-size:1.2rem}
+@media(max-width:940px){
+  .meet-times {flex-direction:column}
+  .meet-form {grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+}
+@media(max-width:740px){
+  .co dialog.co-dialog:has(.meet-form) {width:min(94vw,32rem)}
+  .meet-form {grid-template-columns:minmax(0,1fr);padding:1rem;gap:1rem}
+  .meet-side {position:static}
+  .meet-head {padding:1.1rem 3.4rem 1.1rem 1rem;gap:.65rem;background-size:25% auto,cover;background-position: right -1.65rem center,center}
+  .meet-head>svg {font-size:1.7rem}
+  .co .meet-head strong {font-size:.67rem}
+  .meet-options {gap:.3rem}
+  .meet-options label {font-size:.88rem}
+  .co .meet-seats input[type=number] {width:3.9rem}
+  .meet-form aside {padding:1rem}
+}

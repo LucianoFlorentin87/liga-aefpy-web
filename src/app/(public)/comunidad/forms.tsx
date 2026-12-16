@@ -1,9 +1,9 @@
-import { canPlay, poolLabel, supportedDevices } from "./platforms";
+import { canPlay, supportedDevices } from "./platforms";
 import type { Gamer } from "@prisma/client";
 import Link from "next/link";
 import { change } from "./actions";
 import { ProfileEditor } from "./ProfileEditor";
-import { Popup } from "./controls";
+import { MeetupEditor } from "./MeetupEditor";
 
 export function Gate({ id }: { id: string | null }) {
   return (
@@ -49,87 +49,8 @@ export function Publish({
     (p) => !guest || canPlay(p, guest.platforms),
   );
   if (!options.length) return <small>Sin plataformas compatibles</small>;
-  const title = guest
-    ? "Invitá a " + guest.alias
-    : cup
-      ? "Organizá un torneo"
-      : "Publicá un amistoso";
-  return (
-    <Popup
-      label={
-        guest ? "Invitar ↗" : cup ? "＋ Crear torneo" : "＋ Publicar amistoso"
-      }
-      title={title}
-    >
-      <form action={change} className="co-fields">
-        <input
-          type="hidden"
-          name="tab"
-          value={guest ? "jugadores" : cup ? "torneos" : "amistosos"}
-        />
-        <input type="hidden" name="target" value={guest?.id ?? ""} />
-        <label>
-          Nombre de la {cup ? "competición" : "partida"}
-          <input
-            name="title"
-            required
-            minLength={3}
-            maxLength={64}
-            placeholder={cup ? "Copa de verano" : "Dream Team · 10 minutos"}
-          />
-        </label>
-        <label>
-          Tu plataforma
-          <select name="platform">
-            {options.map((p) => (
-              <option key={p} value={p}>{p} · {poolLabel(p)}</option>
-            ))}
-          </select>
-        </label>
-        <small>Con juego cruzado activo, PlayStation, Xbox y PC pueden jugar entre sí.</small>
-        {cup && (
-          <label>
-            Cupos, incluido el organizador
-            <input
-              type="number"
-              name="capacity"
-              defaultValue={8}
-              min={2}
-              max={64}
-              required
-            />
-          </label>
-        )}
-        <small>
-          Hora de Paraguay · Duración máxima de {cup ? "30 días" : "24 horas"}
-        </small>
-        <label>
-          Desde
-          <input type="datetime-local" name="starts" required />
-        </label>
-        <label>
-          Hasta
-          <input type="datetime-local" name="ends" required />
-        </label>
-        <label>
-          Descripción y reglas
-          <textarea
-            name="rules"
-            required
-            maxLength={350}
-            placeholder="Modo de juego, duración y condiciones"
-          />
-        </label>
-        <button
-          className="co-btn"
-          name="op"
-          value={guest ? "invite" : cup ? "cup" : "friendly"}
-        >
-          {guest ? "Enviar invitación" : "Publicar"}
-        </button>
-      </form>
-    </Popup>
-  );
+  return <MeetupEditor host={me.alias} options={options} cup={cup}
+    guest={guest ? { id:guest.id, alias:guest.alias } : undefined} />;
 }
 export function Profile({ me }: { me: Gamer | null }) {
   const info = me && {

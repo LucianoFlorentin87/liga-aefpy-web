@@ -29,11 +29,13 @@ export function Popup({
   title,
   children,
   small = false,
+  customHeader = false,
 }: {
   label: ReactNode;
   title: string;
   children: ReactNode;
   small?: boolean;
+  customHeader?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   return (
@@ -52,7 +54,7 @@ export function Popup({
         >
           <FaXmark />
         </button>
-        <h3>{title}</h3>
+        {!customHeader && <h3>{title}</h3>}
         {children}
       </dialog>
     </>
