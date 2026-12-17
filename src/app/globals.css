@@ -2346,3 +2346,36 @@ table.data-table tbody tr:hover {
  .league-nav > a,.league-nav > div > button {padding-inline:.42rem;font-size:.94rem}
  .league-account-action,.league-admin-link {padding-inline:.95rem}
 }
+
+.admin-preferences {
+  container-type: inline-size;
+  max-width: 76rem;
+  margin-inline: auto;
+  width: 100%;
+}
+.preferences-grid {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+.preferences-grid > *, .preferences-grid .card { min-width: 0; }
+.preferences-grid .card { border-top: 3px solid #ff0082; }
+.preferences-grid > .card:first-child { border-top-color: #ff0; }
+.preferences-grid dl > div {
+  flex-direction: column;
+  gap: .3rem;
+  padding-block: .65rem;
+  border-bottom: 1px solid var(--color-gray-200);
+  overflow-wrap: anywhere;
+}
+.preferences-grid dd { font-size: 1.05rem; }
+.preferences-grid textarea { resize: vertical; min-height: 6rem; field-sizing: content; }
+.preferences-grid textarea[name="footerDescription"] { min-height: 7.5rem; }
+.preferences-grid select { width: 100%; min-width: 0; }
+.preferences-save { display: grid; gap: .75rem; }
+@container (min-width: 48rem) {
+  .preferences-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .preferences-grid > .card:first-child { display: flex; flex-direction: column; }
+  .preferences-grid > .card:first-child > :is(dl,div) { flex: 1; justify-content: space-between; }
+  .preferences-save { grid-column: 1 / -1; justify-items: end; }
+}

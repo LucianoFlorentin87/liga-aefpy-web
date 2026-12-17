@@ -10,7 +10,7 @@ export function ChangePasswordForm() {
   const [state, formAction, pending] = useActionState(changeOwnPasswordAction, initialState);
 
   return (
-    <form action={formAction} className="flex max-w-sm flex-col gap-4">
+    <form action={formAction} className="flex w-full flex-col gap-4">
       <div>
         <label className="field-label" htmlFor="currentPassword">
           Contraseña actual

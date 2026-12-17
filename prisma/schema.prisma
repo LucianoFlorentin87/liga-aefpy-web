@@ -46,6 +46,7 @@ enum UserStatus {
 }
 
 model User {
+  accountProfile AccountProfile?
   gamer Gamer?
   id                  String               @id @default(cuid())
   firstName           String
@@ -77,6 +78,16 @@ model User {
   reviewedRegistrations LeagueRegistration[] @relation("RegistrationReviewer")
 
   @@map("users")
+}
+
+model AccountProfile {
+  userId String @id
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  avatar String?
+  phone String?
+  city String?
+  bio String?
+  @@map("account_profiles")
 }
 
 // Token de un solo uso para "olvidé mi contraseña" (/admin/recuperar-contrasena).

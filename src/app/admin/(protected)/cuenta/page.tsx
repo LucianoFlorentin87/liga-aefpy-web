@@ -1,49 +1,96 @@
-import type { Metadata } from "next";
 import { requireAuth } from "@/lib/permissions";
 import { roleLabel } from "@/lib/format";
+import { prisma } from "@/lib/db";
 import { ChangePasswordForm } from "@/components/admin/ChangePasswordForm";
+import { Editor, OtherSessions } from "./Editor";
+import { FaUserShield, FaClockRotateLeft } from "react-icons/fa6";
+import "./account.css";
 
-export const metadata: Metadata = { title: "Mi cuenta" };
-
+export const metadata = { title: "Mi cuenta" };
+const date = (d: Date, time = false) =>
+  d.toLocaleString("es-PY", {
+    timeZone: "America/Asuncion",
+    dateStyle: "medium",
+    ...(time ? { timeStyle: "short" } : {}),
+  });
 export default async function CuentaPage() {
-  const { session, user } = await requireAuth();
-
+  const { user, session } = await requireAuth();
+  const [profile, team, logs] = await Promise.all([
+    prisma.accountProfile.findUnique({ where: { userId: user.id } }),
+    user.teamId
+      ? prisma.team.findUnique({
+          where: { id: user.teamId },
+          select: { name: true },
+        })
+      : null,
+    prisma.activityLog.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: { id: true, message: true, createdAt: true },
+    }),
+  ]);
   return (
-    <div className="flex flex-col gap-6">
-      <div>
-        <h1 className="text-xl font-extrabold text-[var(--color-navy-900)]">Mi cuenta</h1>
-        <p className="text-sm text-[var(--color-gray-500)]">Datos de tu sesión y cambio de contraseña.</p>
-      </div>
-
-      <div className="card max-w-sm p-5">
-        <dl className="flex flex-col gap-2 text-sm">
-          <div className="flex justify-between">
-            <dt className="text-[var(--color-gray-500)]">Nombre</dt>
-            <dd className="font-semibold text-[var(--color-navy-900)]">
-              {session.firstName} {session.lastName}
-            </dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-[var(--color-gray-500)]">Usuario</dt>
-            <dd className="font-semibold text-[var(--color-navy-900)]">{session.username}</dd>
-          </div>
-          <div className="flex justify-between">
-            <dt className="text-[var(--color-gray-500)]">Rol</dt>
-            <dd className="font-semibold text-[var(--color-navy-900)]">{roleLabel(session.role)}</dd>
-          </div>
-        </dl>
-      </div>
-
-      {user.mustChangePassword && (
-        <p className="max-w-sm rounded-lg bg-[var(--color-amber-bg)] px-3 py-2 text-sm font-medium text-[var(--color-amber-text)]">
-          Tenés una contraseña temporal. Te recomendamos cambiarla ahora.
-        </p>
-      )}
-
-      <div className="card max-w-sm p-5">
-        <h2 className="section-title mb-4">Cambiar contraseña</h2>
-        <ChangePasswordForm />
-      </div>
+    <div className="my-account admin-preferences">
+      <header className="admin-page-heading">
+        <p className="arena-overline">Panel / {roleLabel(session.role)}</p>
+        <h1>Mi cuenta</h1>
+      </header>
+      <Editor
+        info={{
+          firstName: user.firstName,
+          lastName: user.lastName,
+          email: user.email,
+          username: user.username,
+          role: roleLabel(session.role),
+          team: team?.name,
+          created: date(user.createdAt),
+          login: user.lastLoginAt
+            ? date(user.lastLoginAt, true)
+            : "Sin registro",
+          avatar: profile?.avatar,
+          city: profile?.city || "",
+          phone: profile?.phone || "",
+          bio: profile?.bio || "",
+        }}
+      >
+        <section className="card account-security">
+          <h2 className="section-title">
+            <FaUserShield />
+            Seguridad
+          </h2>
+          {user.mustChangePassword && (
+            <p className="rounded-lg bg-[var(--color-amber-bg)] p-3 text-sm text-[var(--color-amber-text)]">
+              Tu contraseña es temporal. Cambiala para proteger tu cuenta.
+            </p>
+          )}
+          <h3>Cambiar contraseña</h3>
+          <p>
+            Usá al menos 8 caracteres. Al cambiarla se cierran las otras
+            sesiones.
+          </p>
+          <ChangePasswordForm />
+          <OtherSessions />
+        </section>
+      </Editor>
+      <section className="account-log card">
+        <h2 className="section-title">
+          <FaClockRotateLeft />
+          Actividad reciente
+        </h2>
+        {logs.length ? (
+          logs.map((l) => (
+            <div key={l.id}>
+              <span>{l.message}</span>
+              <time dateTime={l.createdAt.toISOString()}>
+                {date(l.createdAt, true)}
+              </time>
+            </div>
+          ))
+        ) : (
+          <p>Todavía no hay actividad registrada.</p>
+        )}
+      </section>
     </div>
   );
 }

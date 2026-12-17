@@ -1,0 +1,198 @@
+.my-account {
+  display: grid;
+  gap: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.my-account .identity {
+  background:
+    linear-gradient(105deg, #000096 20%, #1818ceea 72%, #000096da),
+    url(/liga-diagonales.svg) center/cover;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  color: white;
+  border-radius: 1rem;
+  padding: 1.5rem 2rem;
+  border-bottom: 4px solid #ff0082;
+}
+.my-account .identity h2 {
+  color: white;
+  font: inherit;
+  font-weight: 900;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  line-height: 1.1;
+  margin-bottom: 0.35rem;
+}
+.my-account .identity p,
+.my-account .identity dd {
+  color: white;
+  font-size: 0.9rem;
+}
+.my-account .identity small {
+  font-size: 0.75rem;
+  color: #ddf;
+}
+.my-account .portrait {
+  flex: none;
+  border: 4px solid #ff0;
+  border-radius: 50%;
+  width: 7rem;
+  aspect-ratio: 1;
+  background: #3030ff center/cover;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 2.2rem;
+}
+.my-account dl {
+  margin-left: auto;
+  flex: none;
+  border-left: 1px solid #ffffff55;
+  padding-inline: 2rem 0.5rem;
+}
+.my-account dt {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: #ff0;
+  font-weight: 800;
+}
+.my-account dd + dt {
+  margin-top: 1rem;
+}
+.photo-actions {
+  display: flex;
+  gap: 0.7rem;
+  margin: 0.7rem 0 0.25rem;
+  flex-wrap: wrap;
+}
+.photo-actions button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  color: white;
+  text-decoration: underline;
+  font-weight: bold;
+  font-size: 0.82rem;
+}
+.photo-actions button:first-child {
+  background: #ff0;
+  color: #000096;
+  border-radius: 2rem;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+}
+.account-columns,
+.account-pair {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.my-account .card {
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+  border-top: 3px solid #ff0;
+}
+.my-account .account-security {
+  border-top-color: #ff0082;
+}
+.my-account .section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.my-account .card p,
+.account-log div {
+  font-size: 0.88rem;
+}
+.my-account label,
+.my-account summary {
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-width: 0;
+}
+.my-account label .input {
+  display: block;
+  margin-top: 0.35rem;
+  font-weight: 400;
+}
+.my-account textarea {
+  resize: vertical;
+}
+.account-info small {
+  display: block;
+  text-align: right;
+}
+.account-info .btn {
+  margin-top: auto;
+}
+.account-security details {
+  margin-top: auto;
+  border-top: 1px solid var(--color-gray-200);
+  padding-top: 1rem;
+}
+.account-security summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.account-security details form {
+  display: grid;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+.account-security h3 {
+  font-weight: 800;
+}
+.account-log div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  flex-wrap: wrap;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--color-gray-200);
+}
+.account-log time {
+  font-size: 0.78rem;
+}
+@container (max-width:52rem) {
+  .account-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .my-account .identity {
+    flex-wrap: wrap;
+  }
+  .my-account dl {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+}
+@container (max-width:38rem) {
+  .my-account .identity {
+    flex-direction: column;
+    text-align: center;
+    gap: 1rem;
+    padding: 1.25rem;
+  }
+  .photo-actions {
+    justify-content: center;
+  }
+  .my-account dl {
+    width: 100%;
+    border-top: 1px solid #ffffff55;
+    padding-top: 1rem;
+  }
+  .account-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .my-account .card {
+    padding: 1rem;
+  }
+  .my-account .portrait {
+    width: 5.5rem;
+  }
+}
