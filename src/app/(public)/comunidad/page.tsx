@@ -27,6 +27,13 @@ import "./community.css";
 import { Hub, Chat } from "./Hub";
 import { Cup } from "./Cup";
 import "./social.css";
+import {Dashboard,Ranking,Level} from "./Ranking";
+import {level} from "./stats";
+import {competition} from "./standings";
+import {Score} from "./Score";
+import {PushToggle} from "./PushToggle";
+import {pushKey} from "./push";
+import "./competition.css";
 import { when } from "./data";
 import { EventSummary } from "./EventSummary";
 
@@ -64,7 +71,9 @@ export default async function Community({
     .map((l) => l.targetId);
   const page = Math.max(1, Math.min(10000, Number.parseInt(q.p ?? "1") || 1));
   const publicWhere = openGames(now, visible);
+  const historyPage=Math.max(1,Math.min(14,Number.parseInt(q.hist??"1",10)||1));
   const withPeople = {
+    result:{select:{state:true,home:true,away:true,reporter:true,incident:true,decision:true}},
     host: { select: { alias: true } },
     entries: {
       include: {
@@ -138,9 +147,11 @@ export default async function Community({
       }),
     ]);
   const me =
-    profile && !profile.suspended && supportedDevices(profile.platforms).length
+    profile && !profile.suspended && !(profile.suspendedUntil && profile.suspendedUntil>now) && supportedDevices(profile.platforms).length
       ? profile
       : null;
+  const data=await competition(visible.id.notIn);
+  const proofs=id?await prisma.communityResult.findMany({where:{state:"pending",reporter:{not:id},meetupId:{in:mine.map(e=>e.id)},meetup:{entries:{some:{gamerId:id}}}},select:{meetupId:true,evidence:true}}):[];
   const ratings = await prisma.entry.findMany({
     where: {
       score: { not: null },
@@ -148,6 +159,7 @@ export default async function Community({
         cancelled: false,
         platform: { in: platforms },
         tournament: false,
+        result:{state:"confirmed"},
         entries: { some: { gamerId: { in: players.map((p) => p.id) } } },
       },
     },
@@ -170,16 +182,21 @@ export default async function Community({
     const free = e.capacity - e.entries.length;
     const tab = personal ? "perfil" : e.tournament ? "torneos" : "amistosos";
     const rival = e.entries.find((a) => a.gamerId !== id);
+    const score=!e.tournament && member && id && me && rival && e.starts<=now ?
+      <Score match={e.id} viewer={id} home={e.host.alias} away={owner?rival.gamer.alias:me.alias}
+        result={e.result?{...e.result,evidence:proofs.find(p=>p.meetupId===e.id)?.evidence??null}:null}
+        canReport={ended||+now-+e.starts>=900000}/> : null;
     return (
       <article className="co-event" key={e.id}>
         <EventSummary event={e} viewer={id} now={now} />
         {e.tournament && <Cup cup={e} viewer={id} now={now} tab={tab} />}
-        {!ended && !e.tournament && member && rival && (
-          <Chat match={e.id} rival={rival.gamer.alias} />
+        {!ended && !e.tournament && member && me && rival && (
+          <Chat match={e.id} rival={rival.gamer.alias} alias={me.alias} start={+e.starts} now={+now}>{score}</Chat>
         )}
+        {score}
         <div className="co-row">
-          {ended ? (
-            !e.tournament && rival && member ? (
+          {ended || score ? (
+            !e.tournament && rival && member && e.result?.state==="confirmed" ? (
               <form action={change}>
                 <input type="hidden" name="target" value={e.id} />
                 <input type="hidden" name="tab" value="perfil" />
@@ -265,7 +282,6 @@ export default async function Community({
     unread: boolean;
   }[] = [];
   for (const e of mine) {
-    if (e.ends <= now) continue;
     const add = (type: string, title: string) => {
       const key = e.id + ":" + type;
       alerts.push({
@@ -276,6 +292,8 @@ export default async function Community({
       });
     };
     const member = e.entries.some((a) => a.gamerId === id);
+    if(member && e.result?.state==="pending"&&e.result.reporter!==id)add("pending","Hay un resultado para confirmar");
+    if(e.ends<=now)continue;
     if (!member && e.guestId === id) {
       add("invite", e.host.alias + " te desafió");
       continue;
@@ -398,6 +416,7 @@ export default async function Community({
         </div>
       </section>
       <Hub signed={!!me} alerts={alerts} />
+      <Ranking data={data} period={q.period} device={q.device} now={now} id={id}/>
       <section id="jugadores">
         <div className="co-wrap">
           <div className="co-head">
@@ -482,7 +501,8 @@ export default async function Community({
                   h.entries.length > 1 &&
                   h.entries.some((a) => a.gamerId === g.id),
               );
-              const played = recent.filter((h) => !h.tournament).length;
+              const record=data.record(g.id);
+              const played = record.played;
               const rating = scores.length
                 ? scores.reduce((s, r) => s + Number(r.score), 0) /
                   scores.length
@@ -518,7 +538,7 @@ export default async function Community({
                   {!present && !online && g.lastSeen && (
                     <small>Última conexión · {when(g.lastSeen)}</small>
                   )}
-                  <div className="co-person">
+                  <div className={"co-person grade"+level(record.xp).tier}>
                     {g.photo ? (
                       <Image
                         unoptimized
@@ -540,7 +560,7 @@ export default async function Community({
                         customHeader
                       >
                         <div className="gamer-sheet">
-                          <div className="identity">
+                          <div className="identity" style={g.banner?{backgroundImage:"linear-gradient(#00006455,#000064ea),url("+g.banner+")",backgroundSize:"cover"}:undefined}>
                             {g.photo ? (
                               <Image
                                 unoptimized
@@ -567,6 +587,10 @@ export default async function Community({
                               {rating ? rating.toFixed(1) + "/5" : "Sin votos"}
                             </b>
                           </div>
+                          <Level xp={record.xp}/>
+                          <p>{g.bio}</p>
+                          <p>{[g.favoriteTeam,g.formation,g.playStyle].filter(Boolean).join(" · ")}</p>
+                          {recent.some(h=>h.champion===g.id)&&<p>🏆 {recent.filter(h=>h.champion===g.id).map(h=>h.title).join(" · ")}</p>}
                           <p>
                             {[g.city, g.country, g.hours]
                               .filter(Boolean)
@@ -600,6 +624,7 @@ export default async function Community({
                       </span>
                     </div>
                   </div>
+                  <Level xp={record.xp}/>
                   <p>
                     <FaLocationDot />{" "}
                     {[g.city, g.country].filter(Boolean).join(", ")}
@@ -777,6 +802,7 @@ export default async function Community({
             <FaGamepad aria-hidden="true" /> Tu cuenta
           </strong>
           <h2>Mi perfil gamer.</h2>
+          {admin&&<Link className="co-btn" href="/admin/comunidad">Administrar Comunidad</Link>}
           {!id && (
             <p>
               Ingresá con tu cuenta de hincha para gestionar invitaciones,
@@ -812,10 +838,11 @@ export default async function Community({
           )}
           {!id ? (
             <Login />
-          ) : profile?.suspended ? (
-            <p>Tu perfil está suspendido.</p>
+          ) : profile?.suspended || (profile?.suspendedUntil && profile.suspendedUntil>now) ? (
+            <p>Tu perfil está suspendido{!profile.suspended&&profile.suspendedUntil?" hasta "+when(profile.suspendedUntil):""}.</p>
           ) : (
             <>
+              {me&&<><Dashboard data={data} id={me.id} titles={mine.filter(e=>e.champion===me.id).map(e=>e.title)}/><PushToggle publicKey={pushKey()}/></>}
               <details open={!me}>
                 <summary>
                   {me
@@ -854,8 +881,13 @@ export default async function Community({
                     <div className="co-grid">
                       {mine
                         .filter((e) => (e.ends <= now || !!e.champion) === past)
+                        .slice(past?(historyPage-1)*6:0,past?historyPage*6:undefined)
                         .map((e) => eventCard(e, true))}
                     </div>
+                    {past&&<div className="history-pager">
+                      {historyPage>1&&<a href={"/comunidad?hist="+(historyPage-1)+"#perfil"}>← Más recientes</a>}
+                      {mine.filter(e=>e.ends<=now||e.champion).length>historyPage*6&&<a href={"/comunidad?hist="+(historyPage+1)+"#perfil"}>Ver anteriores →</a>}
+                    </div>}
                     {!mine.some(
                       (e) => (e.ends <= now || !!e.champion) === past,
                     ) && <p>Todavía no hay partidas.</p>}

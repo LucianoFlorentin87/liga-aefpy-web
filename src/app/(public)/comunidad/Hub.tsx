@@ -11,11 +11,15 @@ import {
   FaXmark,
 } from "react-icons/fa6";
 import { acknowledge, conversation, pulse } from "./social-actions";
+import {roomUpdate} from "./results";
+import {Copy,Countdown} from "./controls";
+import {FaRankingStar} from "react-icons/fa6";
 
 const tabs = [
   ["jugadores", "Jugadores", FaGamepad],
   ["amistosos", "Amistosos", FaFutbol],
   ["torneos", "Torneos", FaTrophy],
+  ["ranking","Ranking",FaRankingStar],
   ["perfil", "Mi perfil", FaUser],
 ] as const;
 type Alert = { key: string; title: string; detail: string; unread: boolean };
@@ -141,7 +145,15 @@ export function Hub({ signed, alerts }: { signed: boolean; alerts: Alert[] }) {
 }
 
 type Messages = NonNullable<Awaited<ReturnType<typeof conversation>>>["items"];
-export function Chat({ match, rival }: { match: string; rival: string }) {
+export function Chat({ match, rival,alias,start,now,children }: { match: string; rival: string;alias:string;start:number;now:number;children?:React.ReactNode }) {
+  const [room,setRoom]=useState<NonNullable<Awaited<ReturnType<typeof conversation>>>["room"]>(null);
+  async function updateRoom(code:string|null){
+    try{
+      if(!await roomUpdate(match,code)){setError("No se pudo actualizar la sala.");return}
+      const result=await conversation(match);
+      setRoom(result?.room??null);setError("");
+    }catch{setError("Volvé a intentarlo.")}
+  }
   const ref = useRef<HTMLDialogElement>(null);
   const log = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
@@ -163,6 +175,7 @@ export function Chat({ match, rival }: { match: string; rival: string }) {
           return;
         }
         setItems(result.items);
+        setRoom(result.room);
       } catch {
         if (active) setError("No se pudo actualizar el chat.");
       }
@@ -187,11 +200,11 @@ export function Chat({ match, rival }: { match: string; rival: string }) {
           ref.current?.showModal();
         }}
       >
-        <FaComments /> Chat privado
+        <FaComments /> Entrar a la sala
       </button>
       <dialog
         className="co-dialog social-chat"
-        aria-label="Chat privado"
+        aria-label="Sala privada"
         ref={ref}
         onClose={() => {
           setOpen(false);
@@ -206,9 +219,17 @@ export function Chat({ match, rival }: { match: string; rival: string }) {
         >
           <FaXmark />
         </button>
+        <strong>Sala privada · <Countdown start={start} initial={now}/></strong>
+        <div className="room-duel"><div>{alias}<small>{room?.ready?"● Listo":"En espera"}</small></div><b>VS</b><div>{rival}<small>{room?.rivalReady?"● Listo":"En espera"}</small></div></div>
+        {room&&<div className="room-line">
+          {room.code?<Copy code={room.code}/>:<span>Sin código de sala</span>}
+          <button className="co-mini" aria-pressed={room.ready} onClick={()=>updateRoom(null)}>{room.ready?"✓ Listo":"Estoy listo"}</button>
+        </div>}
+        {room?.canShare&&<details><summary>{room.code?"Cambiar código":"Creé la sala en eFootball · Agregar código"}</summary>
+          <form onSubmit={e=>{e.preventDefault();void updateRoom(String(new FormData(e.currentTarget).get("code")).trim())}}>
+            <input name="code" aria-label="Código de sala" required minLength={3} maxLength={20} placeholder="Código de eFootball"/>
+            <button className="co-mini">Compartir</button></form></details>}
         <strong>Chat privado</strong>
-        <h3>{rival}</h3>
-        <small>Solo ustedes dos · Hasta que termine el amistoso</small>
         <div ref={log} role="log">
           {!items.length && (
             <p>Coordiná la hora y el código de sala con tu rival.</p>
@@ -264,6 +285,7 @@ export function Chat({ match, rival }: { match: string; rival: string }) {
             <FaPaperPlane />
           </button>
         </form>
+        {children}
       </dialog>
     </>
   );

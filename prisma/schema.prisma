@@ -775,6 +775,13 @@ model Notification {
 }
 
 model Gamer {
+  banner String?
+  favoriteTeam String @default("")
+  formation String @default("")
+  playStyle String @default("")
+  bio String @default("")
+  suspendedUntil DateTime?
+  devices CommunityDevice[]
   fanId String? @unique
   staffId String? @unique
   fan FanUser? @relation(fields:[fanId],references:[id],onDelete:Cascade)
@@ -814,6 +821,10 @@ model GamerLink {
 }
 
 model Meetup {
+  roomCode String?
+  roomCreatorId String?
+  reminderAt DateTime?
+  result CommunityResult?
   format String @default("Libre")
   prize String?
   cover String?
@@ -840,6 +851,7 @@ model Meetup {
 }
 
 model Entry {
+  ready Boolean @default(false)
   joinedAt DateTime @default(now())
   gamerId String
   meetupId String
@@ -860,4 +872,31 @@ model GameMessage {
   sentAt DateTime @default(now())
   @@index([meetupId,sentAt])
   @@index([senderId])
+}
+
+model CommunityDevice {
+  endpoint String @id
+  gamerId String
+  gamer Gamer @relation(fields:[gamerId],references:[id],onDelete:Cascade)
+  auth String
+  p256dh String
+  @@index([gamerId])
+}
+
+model CommunityResult {
+  meetupId String @id
+  meetup Meetup @relation(fields:[meetupId],references:[id],onDelete:Cascade)
+  reporter String
+  awayId String
+  home Int
+  away Int
+  evidence String?
+  state String @default("pending")
+  incident String?
+  offender String?
+  decision String?
+  moderator String?
+  createdAt DateTime @default(now())
+  confirmedAt DateTime?
+  @@index([state,confirmedAt])
 }

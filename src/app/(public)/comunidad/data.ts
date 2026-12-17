@@ -28,7 +28,7 @@ export async function audience() {
   const hidden = links
     .filter((l) => l.kind === "block")
     .map((l) => (l.authorId === id ? l.targetId : l.authorId));
-  const visible = { suspended: false, platforms: { hasSome: platforms }, id: { notIn: hidden } };
+  const visible = { suspended: false, AND:[{OR:[{suspendedUntil:null},{suspendedUntil:{lte:new Date()}}]}], platforms: { hasSome: platforms }, id: { notIn: hidden } };
   return { id, admin, visible, links };
 }
 export function openGames(

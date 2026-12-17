@@ -61,6 +61,10 @@ export function MeetupEditor({host, options, cup, guest}:{
           })}</div>
         </fieldset>
         <div className="meet-cross"><FaShuffle/><span><b>Juego cruzado</b> · Activá esta opción en eFootball para jugar entre PlayStation, Xbox y PC.</span></div>
+        {!cup&&<label>Código de sala de eFootball (opcional)
+          <input name="roomCode" autoComplete="off" minLength={3} maxLength={20} pattern="[A-Za-z0-9\-]{3,20}" placeholder="Ej. 001234"/>
+          <small>Si creaste la sala en el juego, pegá el código acá. Solo lo verá tu rival al unirse. También pueden cargarlo después en el chat privado.</small>
+        </label>}
         {cup&&<>
           <label>Formato<select name="format" value={format} onChange={e=>setFormat(e.target.value)}>
             {formats.map(f=><option key={f}>{f}</option>)}

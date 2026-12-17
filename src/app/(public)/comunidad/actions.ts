@@ -1,5 +1,7 @@
 "use server";
 import { redirect } from "next/navigation";
+import {after} from "next/server";
+import {notifyPlayers} from "./push";
 import { revalidatePath } from "next/cache";
 import sharp from "sharp";
 import { prisma } from "@/lib/db";
@@ -26,6 +28,7 @@ export async function change(form: FormData) {
     ? value("tab")
     : "jugadores";
   let message = "Cambios guardados.";
+  const jobs:(()=>Promise<void>)[]=[];
   try {
     const field = (key: string, max: number, min = 1) => {
       const v = value(key);
@@ -52,7 +55,7 @@ export async function change(form: FormData) {
     } else {
       if (!id) redirect("/cuenta/login?comunidad=1");
       const me = await prisma.gamer.findUnique({ where: { id } });
-      check(!me?.suspended, "Tu perfil está suspendido.");
+      check(!me?.suspended && !(me?.suspendedUntil && me.suspendedUntil>now), "Tu perfil está suspendido.");
       if (op === "profile") {
         const selected = platforms.filter((p) =>
           form.getAll("platform").includes(p),
@@ -84,7 +87,16 @@ export async function change(form: FormData) {
               "base64",
             );
         }
+        let banner:string|null|undefined=value("removeBanner")?null:undefined;
+        const bannerFile=form.get("banner");
+        if(bannerFile instanceof File && bannerFile.size){
+          check(bannerFile.size<900000&&["image/jpeg","image/png","image/webp"].includes(bannerFile.type),"Usá una imagen JPG, PNG o WebP de menos de 900 KB.");
+          const img=sharp(Buffer.from(await bannerFile.arrayBuffer()),{limitInputPixels:20000000});
+          check(["jpeg","png","webp"].includes((await img.metadata()).format??""));
+          banner="data:image/webp;base64,"+(await img.rotate().resize(720,300).webp().toBuffer()).toString("base64");
+        }
         const data = {
+          banner,favoriteTeam:field("favoriteTeam",45,0),formation:field("formation",20,0),playStyle:field("playStyle",50,0),bio:field("bio",180,0),
           alias: field("alias", 24, 2),
           gameId: field("gameId", 48, 2),
           country: field("country", 40),
@@ -183,6 +195,7 @@ export async function change(form: FormData) {
                 where: {
                   id: { notIn: excluded },
                   availableUntil: { gt: now },
+                  OR:[{suspendedUntil:null},{suspendedUntil:{lte:now}}],
                   suspended: false,
                   outgoing: { none: { kind: "block", targetId: id } },
                   incoming: { none: { kind: "block", authorId: id } },
@@ -231,6 +244,7 @@ export async function change(form: FormData) {
                   entries: { create: { gamerId: id } },
                 },
               });
+              jobs.push(()=>notifyPlayers([rival.id],"Recibiste una invitación para jugar.","perfil",id));
               message = "Invitación enviada. Revisá Mi perfil.";
               return;
             }
@@ -267,6 +281,7 @@ export async function change(form: FormData) {
                 });
                 await tx.meetup.updateMany({
                   where: {
+                    result: null,
                     ends: { gt: now },
                     OR: [
                       { hostId: id, guestId: target },
@@ -304,6 +319,7 @@ export async function change(form: FormData) {
                     where: {
                       id: target,
                       suspended: false,
+                      OR:[{suspendedUntil:null},{suspendedUntil:{lte:now}}],
                       platforms: { hasSome: compatible(platform) },
                     },
                   }),
@@ -318,6 +334,8 @@ export async function change(form: FormData) {
                     (tournament ? 30 : 1) * 86400000,
                 "Revisá el horario. Máximo 24 h para amistosos y 30 días para torneos.",
               );
+              const roomCode = tournament ? null : value("roomCode").trim() || null;
+              check(!roomCode || /^[-a-zA-Z0-9]{3,20}$/.test(roomCode), "El código debe tener entre 3 y 20 letras, números o guiones.");
               const capacity = tournament ? Number(value("capacity")) : 2;
               if (tournament)
                 check(
@@ -337,6 +355,8 @@ export async function change(form: FormData) {
                 data: {
                   hostId: id,
                   guestId: op === "invite" ? target : null,
+                  roomCode,
+                  roomCreatorId: roomCode ? id : null,
                   platform,
                   tournament,
                   ...(tournament
@@ -354,6 +374,8 @@ export async function change(form: FormData) {
                   entries: { create: { gamerId: id } },
                 },
               });
+              if(tournament)jobs.push(()=>notifyPlayers(null,"Hay un torneo nuevo con inscripciones abiertas.","torneos",id));
+              if(op==="invite")jobs.push(()=>notifyPlayers([target],"Recibiste una invitación para jugar.","perfil",id));
               message =
                 op === "invite"
                   ? "Invitación enviada. Revisá Mi perfil."
@@ -362,7 +384,7 @@ export async function change(form: FormData) {
             }
             const event = await tx.meetup.findUnique({
               where: { id: target },
-              include: { entries: true, host: true },
+              include: { entries: true, host: true,result:{select:{state:true}} },
             });
             check(
               event && !event.cancelled && platforms.includes(event.platform),
@@ -409,7 +431,7 @@ export async function change(form: FormData) {
               check(
                 member &&
                   !event.tournament &&
-                  event.ends <= now &&
+                  event.result?.state==="confirmed" &&
                   event.entries.length === 2 &&
                   Number.isInteger(score) &&
                   score >= 1 &&
@@ -421,7 +443,9 @@ export async function change(form: FormData) {
               });
               return;
             }
-            check(event.ends > now, "Esta convocatoria ya terminó.");
+            check(!event.result && event.ends > now, "Esta convocatoria ya terminó.");
+            if(!event.tournament&&event.entries.length===2&&event.starts<=now)
+              check(false,"La partida comenzó. Reportá el resultado o una incidencia en la sala.");
             check(
               !event.tournament || event.starts > now,
               "La inscripción ya cerró.",
@@ -434,6 +458,10 @@ export async function change(form: FormData) {
               });
             } else if (op === "leave") {
               check(member && event.hostId !== id);
+              if(!event.tournament){
+                await tx.meetup.update({where:{id:target},data:{roomCode:null,roomCreatorId:null,reminderAt:null}});
+                await tx.entry.updateMany({where:{meetupId:target},data:{ready:false}});
+              }
               if (!event.tournament)
                 await tx.gameMessage.deleteMany({
                   where: { meetupId: target },
@@ -444,6 +472,7 @@ export async function change(form: FormData) {
                 op === "join" &&
                   !member &&
                   !event.host.suspended &&
+                  !(event.host.suspendedUntil&&event.host.suspendedUntil>now) &&
                   (!event.guestId || event.guestId === id),
               );
               check(!(await hidden(event.entries.map((e) => e.gamerId))));
@@ -457,6 +486,7 @@ export async function change(form: FormData) {
                 "La inscripción ya cerró.",
               );
               await tx.entry.create({ data: key });
+              if(!event.tournament)jobs.push(()=>notifyPlayers([event.hostId],"Aceptaron tu desafío. Entrá a la sala.","perfil",id));
               message =
                 "¡Ya estás dentro! Revisá Mi perfil para ver los participantes.";
             }
@@ -466,6 +496,7 @@ export async function change(form: FormData) {
       }
     }
   } catch (error) {
+    jobs.length=0;
     if (!id && !admin) redirect("/cuenta/login?comunidad=1");
     message =
       error instanceof Error && "code" in error && error.code === "P2034"
@@ -476,6 +507,7 @@ export async function change(form: FormData) {
             ? "Ese apodo, ID o inscripción ya existe."
             : "No pudimos guardar el cambio. Actualizá e intentá de nuevo.";
   }
+  if(jobs.length)after(async()=>{await Promise.allSettled(jobs.map(job=>job()))});
   revalidatePath("/");
   revalidatePath("/comunidad");
   redirect("/comunidad?aviso=" + encodeURIComponent(message) + "#" + tab);

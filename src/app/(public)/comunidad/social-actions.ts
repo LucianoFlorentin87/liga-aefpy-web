@@ -1,4 +1,6 @@
 "use server";
+import {after} from "next/server";
+import {notifyPlayers} from "./push";
 import { prisma } from "@/lib/db";
 import { audience, platforms, viewer } from "./data";
 
@@ -50,7 +52,7 @@ export async function conversation(meetupId: string, text?: string) {
       (typeof text !== "string" || !text.trim() || text.length > 500))
   )
     return null;
-  return prisma.$transaction(
+  const response=await prisma.$transaction(
     async (tx) => {
       const match = await tx.meetup.findFirst({
         where: {
@@ -61,7 +63,7 @@ export async function conversation(meetupId: string, text?: string) {
           ends: { gt: new Date() },
           entries: { some: { gamerId: id }, every: { gamer: visible } },
         },
-        select: { entries: { select: { gamerId: true } } },
+        select: { roomCode:true,roomCreatorId:true,entries: { select: { gamerId: true,ready:true } } },
       });
       if (!match || match.entries.length !== 2) return null;
       if (text) {
@@ -72,7 +74,7 @@ export async function conversation(meetupId: string, text?: string) {
             sentAt: { gt: new Date(Date.now() - 60000) },
           },
         });
-        if (recent >= 20) return { limited: true, items: [] };
+        if (recent >= 20) return { limited: true, items: [],room:null,other:"" };
         await tx.gameMessage.create({
           data: { meetupId, senderId: id, body: text.trim() },
         });
@@ -91,6 +93,8 @@ export async function conversation(meetupId: string, text?: string) {
       });
       return {
         limited: false,
+        other:match.entries.find(a=>a.gamerId!==id)!.gamerId,
+        room:{code:match.roomCode,canShare:!match.roomCreatorId||match.roomCreatorId===id,ready:!!match.entries.find(a=>a.gamerId===id)?.ready,rivalReady:!!match.entries.find(a=>a.gamerId!==id)?.ready},
         items: rows
           .reverse()
           .map((m) => ({
@@ -108,4 +112,7 @@ export async function conversation(meetupId: string, text?: string) {
     },
     { isolationLevel: "Serializable" },
   );
+  if(!response)return null;
+  if(text&&!response.limited)after(()=>notifyPlayers([response.other],"Nuevo mensaje en tu sala privada.","perfil",id));
+  return {limited:response.limited,items:response.items,room:response.room};
 }

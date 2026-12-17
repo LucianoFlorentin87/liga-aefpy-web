@@ -22,7 +22,7 @@ function Save(){
   return <button type="submit" className="co-btn gp-save" disabled={pending}><FaCheck/> {pending?"Guardando…":"Guardar perfil"}</button>
 }
 
-type Info=Pick<Gamer,"alias"|"gameId"|"country"|"city"|"hours"|"division"|"photo"|"platforms">;
+type Info=Pick<Gamer,"alias"|"gameId"|"country"|"city"|"hours"|"division"|"photo"|"platforms"|"favoriteTeam"|"formation"|"playStyle"|"bio"|"banner">;
 export function ProfileEditor({me, initialAvailable}:{me:Info|null;initialAvailable:boolean}){
   const [data,setData]=useState({alias:me?.alias??"",gameId:me?.gameId??"",country:me?.country??"Paraguay",city:me?.city??"",hours:me?.hours??""});
   const [division,setDivision]=useState(me?.division??0);
@@ -40,7 +40,7 @@ export function ProfileEditor({me, initialAvailable}:{me:Info|null;initialAvaila
     <input type="hidden" name="op" value="profile"/>
     {me?.photo&&!photo&&<input type="hidden" name="remove" value="1"/>}
     <aside className="gp-side">
-      <div className="gp-card">
+      <div className="gp-card" style={me?.banner?{backgroundImage:"linear-gradient(#00006c88,#000077),url("+me.banner+")",backgroundSize:"cover"}:undefined}>
         <div className="gp-top"><strong>Vista previa</strong><span><FaTrophy/> {division?"Div. "+division:"Sin división"}</span></div>
         <div className="gp-avatar" style={photo?{backgroundImage:'url("'+photo+'")'}:{}}>{!photo&&name.slice(0,2).toUpperCase()}</div>
         <h3>{name}</h3>
@@ -87,6 +87,14 @@ export function ProfileEditor({me, initialAvailable}:{me:Info|null;initialAvaila
       </fieldset>
       <label className="gp-switch"><input type="checkbox" role="switch" name="available" checked={available} onChange={e=>setAvailable(e.target.checked)}/><span/>Disponible por 2 horas</label>
       <small>Tu perfil será público. Solo quienes inicien sesión podrán ver tu ID. Evitá publicar datos personales.</small>
+      <details className="custom-gamer" open><summary>Personalizá tu perfil</summary>
+        <label>Equipo favorito<input name="favoriteTeam" defaultValue={me?.favoriteTeam} maxLength={45}/></label>
+        <label>Formación preferida<input name="formation" defaultValue={me?.formation} maxLength={20} placeholder="4-3-3"/></label>
+        <label>Estilo de juego<input name="playStyle" defaultValue={me?.playStyle} maxLength={50} placeholder="Posesión"/></label>
+        <label>Biografía<textarea name="bio" defaultValue={me?.bio} maxLength={180}/></label>
+        <label>Portada · JPG, PNG o WebP de menos de 900 KB<input type="file" name="banner" accept="image/png,image/jpeg,image/webp"/></label>
+        {me?.banner&&<label><input name="removeBanner" type="checkbox"/> Quitar portada</label>}
+      </details>
       <Save/>
     </div>
   </form>

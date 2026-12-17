@@ -1,0 +1,86 @@
+.moderation {
+  max-width: 68rem;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+.moderation h1,
+.moderation h2,
+.moderation h3 {
+  font-weight: 900;
+  margin: 0.75rem 0;
+}
+.moderation h1 {
+  font-size: 2.6rem;
+}
+.moderation h2 {
+  font-size: 1.4rem;
+  margin-top: 2rem;
+}
+.moderation h3 {
+  font-size: 1.25rem;
+}
+.moderation article,
+.moderation .suspension {
+  background: #f4f5ff;
+  color: #000076;
+  border-radius: 1rem;
+  padding: 1rem;
+  margin: 0.65rem 0;
+}
+.moderation article {
+  border-top: 4px solid #ff007a;
+}
+.moderation form,
+.admin-totals {
+  display: flex;
+  gap: 0.75rem;
+  align-items: end;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.moderation .suspension {
+  align-items: center;
+}
+.moderation .suspension b,
+.moderation label {
+  flex: 1;
+  min-width: 8rem;
+}
+.moderation label:last-of-type {
+  flex: 2;
+  min-width: min(17rem, 100%);
+}
+.moderation input,
+.moderation select {
+  display: block;
+  background: white;
+  color: navy;
+  border: 1px solid #9797bb;
+  padding: 0.65rem;
+  border-radius: 0.5rem;
+  max-width: 100%;
+}
+.moderation input {
+  width: 100%;
+}
+.moderation button,
+.admin-totals b {
+  background: #000096;
+  color: white;
+  border-radius: 2rem;
+  padding: 0.7rem 1rem;
+  cursor: pointer;
+  font-weight: bold;
+}
+.admin-totals b:first-child {
+  background: yellow;
+  color: navy;
+}
+.moderation button:hover {
+  background: #c30055;
+}
+.moderation summary,
+.moderation a {
+  text-decoration: underline;
+  cursor: pointer;
+}

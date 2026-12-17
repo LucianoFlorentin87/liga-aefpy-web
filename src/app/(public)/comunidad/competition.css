@@ -1,0 +1,464 @@
+.co .hub[data-current="ranking"] ~ #ranking {
+  display: block;
+}
+.co #ranking {
+  background: linear-gradient(#000096ed, #000096d9), #000096 url(/liga-diagonales.svg) center/cover;
+  color: white;
+}
+.co #ranking h2,
+.co #ranking strong {
+  color: #ff0;
+}
+.rank-controls,
+.rank-controls > div,
+.podium,
+.xp > div,
+.metrics,
+.form-five,
+.room-line,
+.pushbox,
+.room-duel,
+.score-pair,
+.score-zone {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.rank-controls,
+.xp > div,
+.room-line,
+.pushbox {
+  justify-content: space-between;
+}
+.rank-controls {
+  margin: 1.65rem 0;
+  flex-wrap: wrap;
+}
+.rank-controls > div {
+  flex-wrap: wrap;
+}
+.rank-controls a {
+  padding: 0.48rem 1rem;
+  border: 1px solid #a8a8ff;
+  color: white;
+  font-weight: 750;
+  border-radius: 3rem;
+}
+.rank-controls a[aria-current="true"] {
+  background: yellow;
+  color: navy;
+  border-color: yellow;
+}
+.podium {
+  align-items: end;
+  justify-content: center;
+  gap: 1.15rem;
+  margin: 2rem auto;
+  max-width: 59rem;
+}
+.podium article {
+  flex: 1;
+  max-width: 20rem;
+  text-align: center;
+  min-width: 0;
+  display: grid;
+  gap: 0.42rem;
+  justify-items: center;
+  border-radius: 1.2rem;
+  border: 1px solid #7474ff;
+  padding: 1.25rem 0.45rem;
+  background:
+    repeating-linear-gradient(124deg, #ffffff0a 0 2px, transparent 2px 32px),
+    linear-gradient(120deg, #2929ed, #050581);
+}
+.podium article:nth-child(2) {
+  order: -1;
+}
+.podium article:first-child {
+  padding-top: 2rem;
+  padding-bottom: 2rem;
+  background:
+    linear-gradient(#00009644, #000096ef),
+    url(/trazos-liga.svg) center/cover,
+    #3030ff;
+  border: 2px solid yellow;
+}
+.podium article span,
+.podium article > b {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: yellow;
+}
+.podium article:nth-child(2) span {
+  color: #cedaff;
+}
+.podium article:nth-child(3) span {
+  color: #ffbd82;
+}
+.rank-face {
+  height: 4.4rem;
+  aspect-ratio: 1;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  font-weight: 950;
+  font-size: 1.3rem;
+  background: #52edff;
+  color: navy;
+  border: 3px solid white;
+  overflow: hidden;
+}
+.rank-face img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.podium article:first-child .rank-face {
+  background: yellow;
+  width: 5.3rem;
+  height: 5.3rem;
+}
+.co .podium h3 {
+  max-width: 100%;
+}
+.rank-table {
+  background: #1010b9;
+  border: 1px solid #6161e8;
+  border-radius: 1rem;
+  overflow: auto;
+}
+.rank-table table {
+  width: 100%;
+  text-align: center;
+  border-collapse: collapse;
+}
+.rank-table :is(td, th) {
+  padding: 1rem 0.55rem;
+  border-bottom: 1px solid #ffffff30;
+  font-weight: 650;
+}
+.rank-table th,
+.rank-table td:last-child {
+  color: yellow;
+}
+.rank-table :nth-child(2):is(th, td) {
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.rank-table .my-row {
+  background: #2c2ce9;
+  box-shadow: inset 4px 0 #ff007a;
+}
+.rank-note {
+  font-size: 0.85rem;
+  margin-top: 1rem;
+}
+.grade0 {
+  --accent: #ffbe8a;
+}
+.grade1 {
+  --accent: #e0ebff;
+}
+.grade2 {
+  --accent: #fff200;
+}
+.grade3 {
+  --accent: #64ffcd;
+}
+.grade4 {
+  --accent: #28f4ff;
+}
+.grade5 {
+  --accent: #ff71ce;
+}
+.co .co-person > img,
+.co .co-person > b {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.xp {
+  font-size: 0.83rem;
+  margin: 0.4rem 0 0.75rem;
+  color: var(--accent);
+}
+.co .xp b {
+  background: transparent !important;
+  color: inherit;
+  display: inline;
+  width: auto;
+  height: auto;
+  font:
+    800 0.86rem var(--font-body),
+    sans-serif;
+}
+.gamer-sheet .xp {
+  background: #00008b;
+  padding: 0.8rem 1rem;
+  border-radius: 0.75rem;
+}
+.xp progress {
+  display: block;
+  width: 100%;
+  height: 0.5rem;
+  border: 0;
+  appearance: none;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: #ffffff40;
+  margin-top: 0.4rem;
+}
+.xp progress::-webkit-progress-bar {
+  background: #ffffff40;
+}
+.xp progress::-webkit-progress-value {
+  background: var(--accent);
+}
+.xp progress::-moz-progress-bar {
+  background: var(--accent);
+}
+.career {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0 1rem;
+}
+.career > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: linear-gradient(127deg, #2222d9, #000084);
+  color: white;
+  border-radius: 1rem;
+  padding: 1.4rem;
+}
+.career strong,
+.career svg {
+  color: yellow;
+}
+.co #perfil .career h3 {
+  margin: 0.75rem 0;
+  color: white;
+}
+.career p {
+  margin: 0.55rem 0;
+}
+.metrics {
+  margin: 1.35rem 0;
+  flex-wrap: wrap;
+}
+.metrics > div {
+  flex: 1;
+  min-width: 4rem;
+  background: #ffffff15;
+  padding: 0.85rem 0.3rem;
+  border-radius: 0.75rem;
+  font-size: 0.78rem;
+  text-align: center;
+}
+.metrics b {
+  display: block;
+  color: #fff900;
+  font-size: 1.55rem;
+}
+.form-five {
+  margin: 1rem 0;
+  gap: 0.35rem;
+  font-size: 0.92rem;
+}
+.form-five span {
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  width: 1.85rem;
+  height: 1.85rem;
+  border-radius: 50%;
+  color: #000056;
+  background: white;
+}
+.form-five .G {
+  background: #54ffc1;
+}
+.form-five .P {
+  background: #ffa6ce;
+}
+.career details {
+  border-top: 1px solid #ffffff50;
+}
+.pushbox {
+  background: #f2f3ff;
+  padding: 1.1rem;
+  border-radius: 0.85rem;
+  flex-wrap: wrap;
+}
+.pushbox p {
+  font-size: 0.9rem;
+}
+.custom-gamer label {
+  display: block;
+  margin: 0.6rem 0;
+}
+.co .gp .custom-gamer input:is([type="file"], [type="checkbox"]) {
+  opacity: 1;
+  position: static;
+  height: auto;
+  width: auto;
+  margin: 0.4rem 0;
+}
+.co dialog.social-chat {
+  width: min(94vw, 34rem);
+  padding: 1.25rem;
+}
+.co .social-chat [role="log"] {
+  height: min(27dvh, 14rem);
+  margin: 0.6rem 0;
+}
+.room-duel {
+  background: linear-gradient(120deg, #000090 49%, #2222cd 50%);
+  color: white;
+  justify-content: center;
+  border-radius: 1rem;
+  padding: 1rem 0.5rem;
+  margin: 1rem 0;
+}
+.room-duel div {
+  min-width: 0;
+  flex: 1;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+.room-duel small {
+  display: block;
+  color: #70ffd7;
+  font-size: 0.82rem;
+}
+.room-duel b {
+  background: #ff0;
+  color: navy;
+  font:
+    900 1.4rem var(--font-stencil),
+    sans-serif;
+  padding: 0.35rem;
+  transform: rotate(-8deg);
+}
+.room-line {
+  background: #f0f0ff;
+  padding: 0.6rem;
+  border-radius: 0.75rem;
+}
+.co .room-line .co-copy {
+  font-size: 1.15rem;
+  color: navy;
+}
+.co .room-line .co-mini[aria-pressed="true"] {
+  background: #54ffc1;
+  color: navy;
+}
+.score-zone {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+.social-chat > .score-zone {
+  margin-top: 0.9rem;
+}
+.final-score {
+  display: grid;
+  padding: 0.7rem 1rem;
+  border-radius: 0.7rem;
+  background: #e7ecff;
+  color: #000082;
+  text-align: center;
+  gap: 0.25rem;
+}
+.final-score span {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+.co .score-zone > button {
+  background: yellow !important;
+  color: navy !important;
+  border: 1px solid navy;
+}
+.co .score-zone .score-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.score-form label {
+  font-weight: 800;
+  min-width: 0;
+}
+.score-pair label {
+  flex: 1;
+  text-align: center;
+  min-width: 0;
+}
+.co .score-pair input {
+  display: block;
+  width: 100%;
+  font-size: 2rem;
+  font-weight: 900;
+  text-align: center;
+  background: #efefff;
+}
+.co .score-form input[type="file"] {
+  display: block;
+  width: 100%;
+  font-size: 0.8rem;
+}
+@media (max-width: 820px) {
+  .career {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hub nav a {
+    min-width: 0;
+  }
+  .rank-controls a {
+    font-size: 0.82rem;
+    padding: 0.5rem 0.75rem;
+  }
+  .rank-controls > div {
+    gap: 0.3rem;
+  }
+  .podium {
+    gap: 0.32rem;
+  }
+  .co .podium h3 {
+    font-size: 1.1rem;
+  }
+  .podium article span,
+  .podium article > b {
+    font-size: 1rem;
+  }
+  .rank-face,
+  .podium article:first-child .rank-face {
+    width: 3rem;
+    height: 3rem;
+  }
+  .podium article {
+    padding: 1rem 0.15rem;
+  }
+  .rank-table :is(td, th) {
+    font-size: 0.76rem;
+    padding: 0.8rem 0.24rem;
+  }
+  .rank-table :is(td, th):nth-child(7) {
+    display: none;
+  }
+  .co .hub nav a {
+    font-size: clamp(0.55rem, 2.45vw, 0.85rem);
+  }
+  .metrics > div {
+    min-width: 40%;
+  }
+  .career > div {
+    padding: 1rem;
+  }
+}
+.history-pager {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1rem;
+  font-weight: 800;
+}

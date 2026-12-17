@@ -1,4 +1,7 @@
 export const notices = [
+  "Resultado actualizado. Revisá Mi perfil.",
+  "No se pudo registrar. Revisá el estado del partido y la captura.",
+  "La partida comenzó. Reportá el resultado o una incidencia en la sala.",
   "No hay rivales disponibles sin invitación pendiente.",
   "Revisá los datos de la solicitud.",
   "Cambios guardados.",

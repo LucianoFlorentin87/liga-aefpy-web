@@ -54,6 +54,7 @@ export function Publish({
 }
 export function Profile({ me }: { me: Gamer | null }) {
   const info = me && {
+    favoriteTeam:me.favoriteTeam,formation:me.formation,playStyle:me.playStyle,bio:me.bio,banner:me.banner,
     alias: me.alias, gameId: me.gameId, country: me.country, city: me.city,
     hours: me.hours, division: me.division, platforms: me.platforms, photo: me.photo,
   };

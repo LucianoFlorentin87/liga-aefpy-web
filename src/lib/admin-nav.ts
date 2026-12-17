@@ -29,6 +29,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     { href: "/admin/videos", label: "Videos", resource: "videos" },
   ] },
   { title: "Administración", icon: "configuracion", items: [
+    { href: "/admin/comunidad", label: "Comunidad", resource: "usuarios" },
     { href: "/admin/usuarios", label: "Usuarios", resource: "usuarios" },
     { href: "/admin/auditoria", label: "Auditoría", resource: "auditoria" },
     { href: "/admin/configuracion", label: "Configuración del sitio", resource: "configuracion" },
