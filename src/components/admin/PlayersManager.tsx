@@ -1,12 +1,19 @@
 "use client";
+import { Portrait } from "./Portrait";
+import { Directory, useDirectory } from "./Directory";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import type { PlayerPosition, PlayerStatus } from "@prisma/client";
-import { positionLabel, playerFullName, mapEfhubPosition, splitEfhubName, MAX_FEATURED_PLAYERS_PER_TEAM } from "@/lib/format";
+import {
+  positionLabel,
+  playerFullName,
+  mapEfhubPosition,
+  splitEfhubName,
+  MAX_FEATURED_PLAYERS_PER_TEAM,
+} from "@/lib/format";
 import { Modal } from "@/components/admin/Modal";
 import { ActiveStatusBadge } from "@/components/StatusBadge";
-import { PlayerCardThumb } from "@/components/PlayerCardThumb";
 import { EfhubCardPicker } from "@/components/admin/EfhubCardPicker";
 import {
   createPlayerAction,
@@ -21,6 +28,7 @@ import {
 } from "@/app/admin/(protected)/jugadores/actions";
 
 type PlayerRow = {
+  portrait?: { image: string } | null;
   id: string;
   firstName: string;
   lastName: string | null;
@@ -31,13 +39,28 @@ type PlayerRow = {
   teamId: string;
   team: { id: string; name: string };
   featuredOnTeamCard: boolean;
-  efhubCard: { name: string; cardImageUrl: string | null; overall: number | null; position: string | null } | null;
-  _count: { goals: number; cards: number; sanctions: number; participations: number };
+  efhubCard: {
+    name: string;
+    cardImageUrl: string | null;
+    overall: number | null;
+    position: string | null;
+  } | null;
+  _count: {
+    goals: number;
+    cards: number;
+    sanctions: number;
+    participations: number;
+  };
 };
 
 type TeamOption = { id: string; name: string };
 
-const POSITIONS: PlayerPosition[] = ["ARQUERO", "DEFENSOR", "MEDIOCAMPISTA", "DELANTERO"];
+const POSITIONS: PlayerPosition[] = [
+  "ARQUERO",
+  "DEFENSOR",
+  "MEDIOCAMPISTA",
+  "DELANTERO",
+];
 const emptyState: FormState = {};
 
 function toInputDate(date: Date | null) {
@@ -66,7 +89,9 @@ function PlayerForm({
   // "edit" arrancan con los datos del jugador, igual que antes.
   const [firstName, setFirstName] = useState(player?.firstName ?? "");
   const [lastName, setLastName] = useState(player?.lastName ?? "");
-  const [position, setPosition] = useState<PlayerPosition>(player?.position ?? "DELANTERO");
+  const [position, setPosition] = useState<PlayerPosition>(
+    player?.position ?? "DELANTERO",
+  );
 
   // Sólo se usa en modo "create": la carta elegida todavía no se puede
   // guardar (no existe el jugador), así que viaja como JSON en un input
@@ -81,13 +106,24 @@ function PlayerForm({
   return (
     <form action={formAction} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {mode === "edit" && <input type="hidden" name="id" value={player!.id} />}
-      {mode === "create" && pickedCard && <input type="hidden" name="efhubCard" value={JSON.stringify(pickedCard)} />}
+      {mode === "create" && pickedCard && (
+        <input
+          type="hidden"
+          name="efhubCard"
+          value={JSON.stringify(pickedCard)}
+        />
+      )}
 
       {mode === "create" && (
         <EfhubCardPicker
           selected={
             pickedCard
-              ? { name: pickedCard.name, cardImageUrl: pickedCard.cardImageUrl, overall: pickedCard.overall, position: pickedCard.position }
+              ? {
+                  name: pickedCard.name,
+                  cardImageUrl: pickedCard.cardImageUrl,
+                  overall: pickedCard.overall,
+                  position: pickedCard.position,
+                }
               : null
           }
           onPick={(card) => {
@@ -103,19 +139,44 @@ function PlayerForm({
 
       <div>
         <label className="field-label">Nombre</label>
-        <input name="firstName" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="input" />
+        <input
+          name="firstName"
+          required
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Apellido (opcional)</label>
-        <input name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} className="input" />
+        <input
+          name="lastName"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Número de camiseta</label>
-        <input name="jerseyNumber" type="number" min={0} max={99} required defaultValue={player?.jerseyNumber} className="input" />
+        <input
+          name="jerseyNumber"
+          type="number"
+          min={0}
+          max={99}
+          required
+          defaultValue={player?.jerseyNumber}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Posición</label>
-        <select name="position" required value={position} onChange={(e) => setPosition(e.target.value as PlayerPosition)} className="input">
+        <select
+          name="position"
+          required
+          value={position}
+          onChange={(e) => setPosition(e.target.value as PlayerPosition)}
+          className="input"
+        >
           {POSITIONS.map((p) => (
             <option key={p} value={p}>
               {positionLabel(p)}
@@ -125,7 +186,12 @@ function PlayerForm({
       </div>
       <div>
         <label className="field-label">Equipo</label>
-        <select name="teamId" required defaultValue={player?.teamId ?? defaultTeamId ?? ""} className="input">
+        <select
+          name="teamId"
+          required
+          defaultValue={player?.teamId ?? defaultTeamId ?? ""}
+          className="input"
+        >
           <option value="" disabled>
             Seleccionar…
           </option>
@@ -138,11 +204,21 @@ function PlayerForm({
       </div>
       <div>
         <label className="field-label">Fecha de nacimiento (opcional)</label>
-        <input name="birthDate" type="date" defaultValue={toInputDate(player?.birthDate ?? null)} className="input" />
+        <input
+          name="birthDate"
+          type="date"
+          defaultValue={toInputDate(player?.birthDate ?? null)}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Estado</label>
-        <select name="status" required defaultValue={player?.status ?? "ACTIVO"} className="input">
+        <select
+          name="status"
+          required
+          defaultValue={player?.status ?? "ACTIVO"}
+          className="input"
+        >
           <option value="ACTIVO">Activo</option>
           <option value="INACTIVO">Inactivo</option>
         </select>
@@ -154,7 +230,12 @@ function PlayerForm({
           onPick={async (card) => {
             const result = await setPlayerEfhubCardAction(player.id, card);
             if (result.error) return result.error;
-            setEditCard({ name: card.name, cardImageUrl: card.cardImageUrl, overall: card.overall, position: card.position });
+            setEditCard({
+              name: card.name,
+              cardImageUrl: card.cardImageUrl,
+              overall: card.overall,
+              position: card.position,
+            });
           }}
           onClear={async () => {
             await clearPlayerEfhubCardAction(player.id);
@@ -163,11 +244,17 @@ function PlayerForm({
         />
       )}
 
-      {state.error && <p className="field-error sm:col-span-2">{state.error}</p>}
+      {state.error && (
+        <p className="field-error sm:col-span-2">{state.error}</p>
+      )}
 
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" disabled={pending} className="btn btn-primary">
-          {pending ? "Guardando…" : mode === "create" ? "Crear jugador" : "Guardar cambios"}
+          {pending
+            ? "Guardando…"
+            : mode === "create"
+              ? "Crear jugador"
+              : "Guardar cambios"}
         </button>
         <button type="button" onClick={onDone} className="btn btn-outline">
           Cancelar
@@ -177,11 +264,32 @@ function PlayerForm({
   );
 }
 
-export function PlayersManager({ players, teams, initialTeamId = "" }: { players: PlayerRow[]; teams: TeamOption[]; initialTeamId?: string }) {
-  const [panel, setPanel] = useState<{ mode: "create" | "edit"; player?: PlayerRow; defaultTeamId?: string } | null>(null);
+export function PlayersManager({
+  players,
+  teams,
+  initialTeamId = "",
+}: {
+  players: PlayerRow[];
+  teams: TeamOption[];
+  initialTeamId?: string;
+}) {
+  const tools = useDirectory();
+  const [panel, setPanel] = useState<{
+    mode: "create" | "edit";
+    player?: PlayerRow;
+    defaultTeamId?: string;
+  } | null>(null);
   const [teamFilter, setTeamFilter] = useState(initialTeamId);
 
-  const filtered = teamFilter ? players.filter((p) => p.teamId === teamFilter) : players;
+  const filtered = players.filter(
+    (p) =>
+      (!teamFilter || p.teamId === teamFilter) &&
+      tools.accept(
+        playerFullName(p) + " " + p.jerseyNumber,
+        p.status,
+        p.position,
+      ),
+  );
 
   // Sobre TODOS los jugadores (no filtered): el tope es por equipo, así que
   // tiene que valer igual aunque el filtro de arriba esté mostrando sólo
@@ -189,7 +297,8 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
   const featuredCountByTeam = useMemo(() => {
     const counts = new Map<string, number>();
     for (const p of players) {
-      if (p.featuredOnTeamCard) counts.set(p.teamId, (counts.get(p.teamId) ?? 0) + 1);
+      if (p.featuredOnTeamCard)
+        counts.set(p.teamId, (counts.get(p.teamId) ?? 0) + 1);
     }
     return counts;
   }, [players]);
@@ -197,9 +306,16 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-xl font-extrabold text-[var(--color-navy-900)]">Jugadores</h1>
+        <h1 className="text-xl font-extrabold text-[var(--color-navy-900)]">
+          Jugadores
+        </h1>
         <div className="player-filters flex items-center gap-2">
-          <select aria-label="Filtrar jugadores por equipo" value={teamFilter} onChange={(e) => setTeamFilter(e.target.value)} className="input !w-auto">
+          <select
+            aria-label="Filtrar jugadores por equipo"
+            value={teamFilter}
+            onChange={(e) => setTeamFilter(e.target.value)}
+            className="input !w-auto"
+          >
             <option value="">Todos los equipos</option>
             {teams.map((t) => (
               <option key={t.id} value={t.id}>
@@ -209,7 +325,12 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
           </select>
           <button
             className="btn btn-primary"
-            onClick={() => setPanel({ mode: "create", defaultTeamId: teamFilter || undefined })}
+            onClick={() =>
+              setPanel({
+                mode: "create",
+                defaultTeamId: teamFilter || undefined,
+              })
+            }
             disabled={teams.length === 0}
           >
             + Nuevo jugador
@@ -223,7 +344,33 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
         </p>
       )}
 
-      <Modal open={!!panel} onClose={() => setPanel(null)} title={panel?.mode === "create" ? "Crear jugador" : "Editar jugador"}>
+      <Directory
+        tools={tools}
+        title="Jugadores"
+        headers={[
+          "Jugador",
+          "Equipo",
+          "Dorsal",
+          "Posición",
+          "Goles",
+          "Tarjetas",
+          "Estado",
+        ]}
+        rows={filtered.map((p) => [
+          playerFullName(p),
+          p.team.name,
+          p.jerseyNumber,
+          positionLabel(p.position),
+          p._count.goals,
+          p._count.cards,
+          p.status,
+        ])}
+      />
+      <Modal
+        open={!!panel}
+        onClose={() => setPanel(null)}
+        title={panel?.mode === "create" ? "Crear jugador" : "Editar jugador"}
+      >
         {panel && (
           <PlayerForm
             mode={panel.mode}
@@ -257,13 +404,23 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
               <tbody>
                 {filtered.map((p) => {
                   const hasRelated =
-                    p._count.goals > 0 || p._count.cards > 0 || p._count.sanctions > 0 || p._count.participations > 0;
+                    p._count.goals > 0 ||
+                    p._count.cards > 0 ||
+                    p._count.sanctions > 0 ||
+                    p._count.participations > 0;
                   return (
                     <tr key={p.id}>
-                      <td className="font-bold text-[var(--color-gray-500)]">{p.jerseyNumber}</td>
+                      <td className="font-bold text-[var(--color-gray-500)]">
+                        {p.jerseyNumber}
+                      </td>
                       <td className="font-semibold text-[var(--color-navy-900)]">
                         <span className="flex items-center gap-2">
-                          <PlayerCardThumb name={playerFullName(p)} cardImageUrl={p.efhubCard?.cardImageUrl} size={48} />
+                          <Portrait
+                            id={p.id}
+                            name={playerFullName(p)}
+                            photo={p.portrait?.image}
+                            card={p.efhubCard?.cardImageUrl}
+                          />
                           {playerFullName(p)}
                         </span>
                       </td>
@@ -274,7 +431,9 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
                       </td>
                       <td className="text-center">
                         {(() => {
-                          const atLimit = (featuredCountByTeam.get(p.teamId) ?? 0) >= MAX_FEATURED_PLAYERS_PER_TEAM;
+                          const atLimit =
+                            (featuredCountByTeam.get(p.teamId) ?? 0) >=
+                            MAX_FEATURED_PLAYERS_PER_TEAM;
                           const disabled = !p.featuredOnTeamCard && atLimit;
                           return (
                             <form action={toggleFeaturedPlayerAction}>
@@ -299,10 +458,18 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
                       </td>
                       <td>
                         <div className="flex flex-wrap gap-1.5">
-                          <Link href={`/admin/jugadores/${p.id}`} className="btn btn-ghost !px-2 !py-1 text-xs">
+                          <Link
+                            href={`/admin/jugadores/${p.id}`}
+                            className="btn btn-ghost !px-2 !py-1 text-xs"
+                          >
                             Estadísticas
                           </Link>
-                          <button className="btn btn-ghost !px-2 !py-1 text-xs" onClick={() => setPanel({ mode: "edit", player: p })}>
+                          <button
+                            className="btn btn-ghost !px-2 !py-1 text-xs"
+                            onClick={() =>
+                              setPanel({ mode: "edit", player: p })
+                            }
+                          >
                             Editar
                           </button>
                           <form action={togglePlayerStatusAction}>
@@ -316,14 +483,19 @@ export function PlayersManager({ players, teams, initialTeamId = "" }: { players
                             onSubmit={(e) => {
                               if (hasRelated) {
                                 e.preventDefault();
-                                alert("Este jugador tiene goles, tarjetas o sanciones asociadas: desactivalo en vez de eliminarlo.");
+                                alert(
+                                  "Este jugador tiene goles, tarjetas o sanciones asociadas: desactivalo en vez de eliminarlo.",
+                                );
                                 return;
                               }
-                              if (!confirm(`¿Eliminar a ${playerFullName(p)}?`)) e.preventDefault();
+                              if (!confirm(`¿Eliminar a ${playerFullName(p)}?`))
+                                e.preventDefault();
                             }}
                           >
                             <input type="hidden" name="id" value={p.id} />
-                            <button className="btn btn-danger !px-2 !py-1 text-xs">Eliminar</button>
+                            <button className="btn btn-danger !px-2 !py-1 text-xs">
+                              Eliminar
+                            </button>
                           </form>
                         </div>
                       </td>

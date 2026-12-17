@@ -10,10 +10,17 @@ import { AUTH_INPUT_CLASSES } from "@/components/auth-styles";
 const initialState: LoginState = {};
 
 export function LoginForm() {
-  const [state, formAction, pending] = useActionState(loginAction, initialState);
+  const [state, formAction, pending] = useActionState(
+    loginAction,
+    initialState,
+  );
 
   return (
-    <form action={formAction} className="flex flex-col gap-5" aria-busy={pending}>
+    <form
+      action={formAction}
+      className="flex flex-col gap-5"
+      aria-busy={pending}
+    >
       <div>
         <label className="auth-field-label" htmlFor="identifier">
           Usuario
@@ -24,7 +31,9 @@ export function LoginForm() {
             id="identifier"
             name="identifier"
             type="text"
-            autoComplete="username" autoCapitalize="none" spellCheck={false}
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
             required
             className={AUTH_INPUT_CLASSES}
           />
@@ -35,7 +44,10 @@ export function LoginForm() {
           <label className="auth-field-label" htmlFor="password">
             Contraseña
           </label>
-          <Link href="/admin/recuperar-contrasena" className="auth-recovery-link">
+          <Link
+            href="/admin/recuperar-contrasena"
+            className="auth-recovery-link"
+          >
             ¿Olvidaste tu contraseña?
           </Link>
         </div>
@@ -52,17 +64,27 @@ export function LoginForm() {
         </div>
       </div>
 
+      <details open={state.factor}>
+        <summary className="cursor-pointer text-sm font-bold">
+          Verificación en dos pasos
+        </summary>
+        <label className="auth-field-label">
+          Código del autenticador o de recuperación
+          <input
+            className="input"
+            name="code"
+            autoComplete="one-time-code"
+            maxLength={32}
+          />
+        </label>
+      </details>
       {state.error && (
         <p role="alert" className="auth-form-error">
           {state.error}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="auth-submit"
-      >
+      <button type="submit" disabled={pending} className="auth-submit">
         {pending ? "Ingresando…" : "Ingresar"}
       </button>
     </form>

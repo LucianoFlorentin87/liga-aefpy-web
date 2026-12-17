@@ -46,6 +46,8 @@ enum UserStatus {
 }
 
 model User {
+  secondFactor StaffFactor?
+  accessEvents StaffAccess[]
   accountProfile AccountProfile?
   gamer Gamer?
   id                  String               @id @default(cuid())
@@ -78,6 +80,23 @@ model User {
   reviewedRegistrations LeagueRegistration[] @relation("RegistrationReviewer")
 
   @@map("users")
+}
+
+model StaffFactor {
+  userId String @id
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  encrypted String
+  recovery String
+  lastStep Int
+}
+
+model StaffAccess {
+  id String @id @default(cuid())
+  userId String
+  user User @relation(fields:[userId], references:[id], onDelete:Cascade)
+  device String
+  createdAt DateTime @default(now())
+  @@index([userId,createdAt])
 }
 
 model AccountProfile {
@@ -184,6 +203,7 @@ enum PlayerStatus {
 }
 
 model Player {
+  portrait PlayerPortrait?
   seasonId     String         @default(dbgenerated("current_league_season_id()"))
   season       Season         @relation(fields: [seasonId], references: [id])
   id           String         @id @default(cuid())
@@ -221,6 +241,12 @@ model Player {
 
   @@index([seasonId])
   @@map("players")
+}
+
+model PlayerPortrait {
+  playerId String @id
+  player Player @relation(fields:[playerId],references:[id],onDelete:Cascade)
+  image String
 }
 
 // Carta de eFootball scrapeada de eFHUB (efhub.com) y elegida por el admin

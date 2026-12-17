@@ -26,6 +26,7 @@ export type SessionPayload = {
   lastName: string;
   role: RoleKey;
   sessionVersion: number;
+  recoveredUntil?: number;
 };
 
 export async function createSession(payload: SessionPayload) {
@@ -63,6 +64,10 @@ export async function getSession(): Promise<SessionPayload | null> {
       firstName: payload.firstName as string,
       lastName: payload.lastName as string,
       role: payload.role as RoleKey,
+      recoveredUntil:
+        typeof payload.recoveredUntil === "number"
+          ? payload.recoveredUntil
+          : undefined,
       sessionVersion: payload.sessionVersion as number,
     };
   } catch {
@@ -97,7 +102,11 @@ export async function requireActiveUser() {
 
   if (!user || user.status !== "ACTIVO") return null;
   if (session.role !== user.role.key) return null;
-  if (!Number.isInteger(session.sessionVersion) || session.sessionVersion !== user.sessionVersion) return null;
+  if (
+    !Number.isInteger(session.sessionVersion) ||
+    session.sessionVersion !== user.sessionVersion
+  )
+    return null;
 
   return { session, user };
 }

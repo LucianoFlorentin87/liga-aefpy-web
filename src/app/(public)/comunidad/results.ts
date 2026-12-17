@@ -182,12 +182,25 @@ export async function moderate(data: FormData) {
   if (op === "suspendDays") {
     const days = Number(data.get("days"));
     if (![0, 1, 3, 7, 30].includes(days)) throw Error("Duración inválida");
-    await prisma.gamer.update({
-      where: { id },
-      data: {
-        suspendedUntil: days ? new Date(Date.now() + 86400000 * days) : null,
-        availableUntil: null,
-      },
+    await prisma.$transaction(async (tx) => {
+      const gamer = await tx.gamer.update({
+        where: { id },
+        data: {
+          suspendedUntil: days ? new Date(Date.now() + 86400000 * days) : null,
+          availableUntil: null,
+        },
+      });
+      await tx.activityLog.create({
+        data: {
+          userId: staff.user.id,
+          message:
+            "Comunidad · " +
+            gamer.alias +
+            (days
+              ? " · Suspensión de " + days + " días"
+              : " · Suspensión levantada"),
+        },
+      });
     });
   } else {
     const note = String(data.get("note") ?? "").trim();

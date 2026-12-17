@@ -1,3 +1,4 @@
+import { Pulse } from "@/components/admin/Pulse";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { prisma, getCurrentSeason } from "@/lib/db";
@@ -13,6 +14,8 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const { session } = await requireAuth();
+  if (session.role === "DELEGADO")
+    (await import("next/navigation")).redirect("/admin/mi-equipo");
   const season = await getCurrentSeason();
 
   const [
@@ -31,12 +34,18 @@ export default async function DashboardPage() {
     prisma.player.count({ where: { status: "ACTIVO" } }),
     prisma.match.count(),
     prisma.match.count({ where: { status: "FINALIZADO" } }),
-    prisma.match.count({ where: { status: { in: ["PROGRAMADO", "REPROGRAMADO"] } } }),
+    prisma.match.count({
+      where: { status: { in: ["PROGRAMADO", "REPROGRAMADO"] } },
+    }),
     prisma.matchGoal.count(),
     prisma.matchCard.count({ where: { type: "AMARILLA" } }),
     prisma.matchCard.count({ where: { type: "ROJA" } }),
     can(session.role, "usuarios") ? prisma.user.count() : Promise.resolve(null),
-    prisma.activityLog.findMany({ orderBy: { createdAt: "desc" }, take: 12 }),
+    prisma.activityLog.findMany({
+      where: can(session.role, "auditoria") ? {} : { userId: session.sub },
+      orderBy: { createdAt: "desc" },
+      take: 12,
+    }),
   ]);
 
   const cards = [
@@ -56,20 +65,47 @@ export default async function DashboardPage() {
       ? DELEGADO_NAV
       : ADMIN_NAV.map((group) => ({
           ...group,
-          items: group.items.filter((item) => !item.resource || can(session.role, item.resource)),
+          items: group.items.filter(
+            (item) => !item.resource || can(session.role, item.resource),
+          ),
         })).filter((group) => group.items.length > 0);
 
   const availableAccess = navGroups.flatMap((group) =>
     group.items
       .filter((item) => item.href !== "/admin/dashboard")
-      .map((item) => ({ ...item, icon: group.icon, category: group.title || "General" })),
+      .map((item) => ({
+        ...item,
+        icon: group.icon,
+        category: group.title || "General",
+      })),
   );
 
-  const priority = season.status === "INSCRIPCION"
-    ? ["/admin/inscripciones", "/admin/ligas", "/admin/equipos", "/admin/jugadores", "/admin/partidos", "/admin/resultados"]
-    : ["/admin/resultados", "/admin/partidos", "/admin/equipos", "/admin/jugadores", "/admin/sanciones", "/admin/ligas", "/admin/inscripciones"];
-  const rank = (href: string) => { const index = priority.indexOf(href); return index < 0 ? priority.length : index; };
-  const quickAccess = availableAccess.sort((a, b) => rank(a.href) - rank(b.href)).slice(0, 6);
+  const priority =
+    season.status === "INSCRIPCION"
+      ? [
+          "/admin/inscripciones",
+          "/admin/ligas",
+          "/admin/equipos",
+          "/admin/jugadores",
+          "/admin/partidos",
+          "/admin/resultados",
+        ]
+      : [
+          "/admin/resultados",
+          "/admin/partidos",
+          "/admin/equipos",
+          "/admin/jugadores",
+          "/admin/sanciones",
+          "/admin/ligas",
+          "/admin/inscripciones",
+        ];
+  const rank = (href: string) => {
+    const index = priority.indexOf(href);
+    return index < 0 ? priority.length : index;
+  };
+  const quickAccess = availableAccess
+    .sort((a, b) => rank(a.href) - rank(b.href))
+    .slice(0, 6);
 
   return (
     <div className="flex flex-col gap-6">
@@ -78,7 +114,10 @@ export default async function DashboardPage() {
         <h1 className="text-xl font-extrabold text-[var(--color-navy-900)]">
           Hola, {session.firstName}
         </h1>
-        <p className="text-sm text-[var(--color-gray-500)]">Tu liga, de un vistazo. Gestioná equipos, resultados y próximas fechas.</p>
+        <p className="text-sm text-[var(--color-gray-500)]">
+          Tu liga, de un vistazo. Gestioná equipos, resultados y próximas
+          fechas.
+        </p>
       </div>
 
       <div className="admin-season-strip">
@@ -88,17 +127,50 @@ export default async function DashboardPage() {
           <div className="admin-progress">
             {matches ? (
               <>
-                <progress value={playedMatches} max={matches} aria-label="Progreso de partidos finalizados" />
-                <span>{playedMatches} de {matches} partidos finalizados</span>
+                <progress
+                  value={playedMatches}
+                  max={matches}
+                  aria-label="Progreso de partidos finalizados"
+                />
+                <span>
+                  {playedMatches} de {matches} partidos finalizados
+                </span>
               </>
-            ) : <span>Todavía no hay partidos cargados.</span>}
+            ) : (
+              <span>Todavía no hay partidos cargados.</span>
+            )}
           </div>
         </div>
-        <strong>{season.status === "INSCRIPCION" ? "Inscripciones" : "En curso"}</strong>
-        {can(session.role, "temporadas") ? <Link href="/admin/ligas">Gestionar liga</Link> : <Link href="/">Ver competición</Link>}
+        <strong
+          className="progress-ring"
+          style={{
+            background:
+              "conic-gradient(#000096 " +
+              (matches ? (100 * playedMatches) / matches : 0) +
+              "%,#00009626 0)",
+          }}
+        >
+          <span>
+            {matches ? Math.round((100 * playedMatches) / matches) : 0}%
+          </span>
+        </strong>
+        <strong>
+          {season.status === "INSCRIPCION" ? "Inscripciones" : "En curso"}
+        </strong>
+        {can(session.role, "temporadas") ? (
+          <Link href="/admin/ligas">Gestionar liga</Link>
+        ) : (
+          <Link href="/">Ver competición</Link>
+        )}
       </div>
 
-      <div className={`admin-metrics grid grid-cols-2 gap-3 ${cards.length === 9 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
+      <Pulse
+        review={can(session.role, "inscripciones")}
+        moderate={session.role === "SUPERADMIN"}
+      />
+      <div
+        className={`admin-metrics grid grid-cols-2 gap-3 ${cards.length === 9 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}
+      >
         {cards.map((c) => (
           <StatCard key={c.label} label={c.label} value={c.value} />
         ))}
@@ -107,10 +179,19 @@ export default async function DashboardPage() {
       {quickAccess.length > 0 && (
         <div>
           <h2 className="section-title mb-2">Accesos rápidos</h2>
-          <p className="mb-4 text-xs text-[var(--color-gray-500)]">Prioridades de esta etapa. El menú lateral contiene todas las secciones disponibles para tu rol.</p>
+          <p className="mb-4 text-xs text-[var(--color-gray-500)]">
+            Prioridades de esta etapa. El menú lateral contiene todas las
+            secciones disponibles para tu rol.
+          </p>
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
             {quickAccess.map((item) => (
-              <AdminToolCard key={item.href} href={item.href} label={item.label} icon={item.icon} category={item.category} />
+              <AdminToolCard
+                key={item.href}
+                href={item.href}
+                label={item.label}
+                icon={item.icon}
+                category={item.category}
+              />
             ))}
           </div>
         </div>
@@ -119,14 +200,25 @@ export default async function DashboardPage() {
       <div className="card p-5">
         <h2 className="section-title mb-3">Actividad reciente</h2>
         {recentActivity.length === 0 ? (
-          <EmptyState title="Sin datos registrados" hint="Todavía no hay actividad en el sistema." />
+          <EmptyState
+            title="Sin datos registrados"
+            hint="Todavía no hay actividad en el sistema."
+          />
         ) : (
           <ul className="flex flex-col divide-y divide-[var(--color-gray-100)]">
             {recentActivity.map((entry) => (
-              <li key={entry.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                <span className="text-[var(--color-gray-800)]">{entry.message}</span>
+              <li
+                key={entry.id}
+                className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+              >
+                <span className="text-[var(--color-gray-800)]">
+                  {entry.message}
+                </span>
                 <span className="shrink-0 text-xs text-[var(--color-gray-500)]">
-                  {new Intl.DateTimeFormat("es-PY", { dateStyle: "short", timeStyle: "short" }).format(entry.createdAt)}
+                  {new Intl.DateTimeFormat("es-PY", {
+                    dateStyle: "short",
+                    timeStyle: "short",
+                  }).format(entry.createdAt)}
                 </span>
               </li>
             ))}

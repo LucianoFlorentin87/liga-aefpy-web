@@ -1,0 +1,468 @@
+.admin-sidebar {
+  scrollbar-width: thin;
+  scrollbar-color: #6262ff transparent;
+}
+.admin-sidebar-nav .fold,
+.admin-sidebar-nav a,
+.panel-tools,
+.queue,
+.pulse h2,
+.pop summary,
+.pop a,
+.pop button {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.admin-sidebar-nav .fold {
+  width: 100%;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.fold svg:last-child {
+  margin-left: auto;
+  width: 0.65rem;
+}
+.fold[aria-expanded="false"] svg:last-child {
+  transform: rotate(-90deg);
+}
+.admin-sidebar-nav a span {
+  flex: 1;
+}
+.admin-sidebar-nav a svg {
+  width: 0.94rem;
+  flex: none;
+}
+.admin-sidebar-nav a b,
+.pop b {
+  background: #ff0082;
+  color: white;
+  padding: 0.1rem 0.4rem;
+  border-radius: 2rem;
+  font-size: 0.7rem;
+}
+.pop {
+  position: relative;
+}
+.pop summary {
+  cursor: pointer;
+  justify-content: center;
+  list-style: none;
+  width: 2.55rem;
+  height: 2.55rem;
+  border-radius: 50%;
+  border: 1px solid #ffffff60;
+  background: #2424b9 center/cover;
+  color: white;
+  font-weight: 800;
+}
+.pop b {
+  position: absolute;
+  right: -0.2rem;
+  top: -0.3rem;
+}
+.pop > div {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.65rem);
+  width: min(19rem, 90vw);
+  background: white;
+  color: #000076;
+  box-shadow: 0 8px 35px #00043f33;
+  border-radius: 0.85rem;
+  padding: 1.2rem;
+  display: grid;
+  gap: 0.8rem;
+  z-index: 60;
+  font-size: 0.9rem;
+}
+.pop a,
+.pop button {
+  font-weight: 700;
+  min-height: 2rem;
+  cursor: pointer;
+}
+.pop p {
+  border-bottom: 1px solid #ddd;
+  padding-bottom: 0.6rem;
+}
+.dock {
+  display: none;
+}
+.admin-main .admin-stat-card {
+  position: relative;
+  overflow: hidden;
+}
+.stat-symbol {
+  position: absolute;
+  right: 1.2rem;
+  bottom: 1rem;
+  color: #ffffff65;
+  font-size: 1.8rem;
+}
+.pulse {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.pulse section {
+  padding: 1rem 1.25rem;
+  border-top: 3px solid #ff0082;
+}
+.pulse section + section {
+  border-color: #ff0;
+}
+.pulse section > div {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  border-top: 1px solid #7777ff55;
+  padding: 0.55rem 0;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.pulse h2 {
+  margin-bottom: 0.7rem;
+}
+.pulse p {
+  font-size: 0.85rem;
+}
+.pulse strong {
+  background: #ff0;
+  color: #000096;
+  border-radius: 2rem;
+  padding: 0.25rem 0.6rem;
+}
+.admin-main .progress-ring {
+  display: grid;
+  place-items: center;
+  width: 4.6rem;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  padding: 0.4rem;
+  flex: none;
+}
+.progress-ring span {
+  display: grid;
+  place-items: center;
+  background: #ff0;
+  border-radius: 100%;
+  width: 100%;
+  height: 100%;
+  color: #000096;
+  font-weight: 900;
+}
+.queue,
+.panel-tools {
+  flex-wrap: wrap;
+}
+.queue a,
+.panel-tools button {
+  border-radius: 2rem;
+  background: #000096;
+  color: #fff;
+  padding: 0.65rem 1rem;
+  font-size: 0.85rem;
+  font-weight: bold;
+  cursor: pointer;
+}
+.panel-tools {
+  padding: 1rem;
+  background: #eeeeff;
+  color: #000076;
+  border-radius: 0.85rem;
+}
+.panel-tools input,
+.panel-tools select {
+  background: white;
+  border: 1px solid #acace3;
+  border-radius: 0.6rem;
+  padding: 0.68rem;
+  min-width: 0;
+  max-width: 100%;
+}
+.panel-tools input {
+  flex: 1 1 12rem;
+}
+.panel-tools button:hover,
+.queue a:hover {
+  background: #3030ff;
+}
+@media (min-width: 1024px) {
+  .admin-arena[data-mini="true"] .admin-sidebar {
+    display: none;
+  }
+  .admin-topbar button[aria-label$="menú"]:not(.lg\:hidden) {
+    display: flex;
+  }
+}
+@media (max-width: 1023px) {
+  .admin-topbar button[aria-label="Contraer menú"],
+  .admin-topbar button[aria-label="Expandir menú"] {
+    display: none;
+  }
+  .admin-main {
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom)) !important;
+  }
+  .dock {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 24;
+    background: #000070;
+    padding: 0.4rem 0.4rem calc(0.4rem + env(safe-area-inset-bottom));
+    gap: 0.3rem;
+    box-shadow: 0 -3px 18px #00003422;
+  }
+  .dock a {
+    display: grid;
+    justify-items: center;
+    gap: 0.25rem;
+    flex: 1;
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.55rem 0;
+    border-radius: 0.8rem;
+  }
+  .dock svg {
+    font-size: 1.1rem;
+  }
+  .dock [aria-current] {
+    background: #ff0;
+    color: #000096;
+  }
+  .pop > div {
+    position: fixed;
+    right: 4vw;
+    top: 4.5rem;
+  }
+}
+@media (max-width: 760px) {
+  .pulse {
+    grid-template-columns: 1fr;
+  }
+  .stat-symbol {
+    font-size: 1rem;
+    right: 0.6rem;
+  }
+  .panel-tools input {
+    flex-basis: 100%;
+  }
+  .admin-topbar .pop summary {
+    height: 2.2rem;
+    width: 2.2rem;
+  }
+  .admin-main .admin-stat-card {
+    padding: 0.7rem;
+  }
+  .admin-metrics > *:last-child:nth-child(9) {
+    grid-column: 1/-1;
+  }
+}
+@media print {
+  .admin-topbar,
+  .dock,
+  .admin-sidebar,
+  .panel-tools,
+  .admin-main button {
+    display: none !important;
+  }
+  .admin-main {
+    width: 100% !important;
+  }
+}
+
+.club-mark {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: #3232ed center/contain no-repeat;
+  color: white;
+  font-weight: bold;
+  font-size: 0.8rem;
+}
+.step-row {
+  display: flex;
+  gap: 0.5rem;
+  grid-column: 1/-1;
+}
+.step-row button {
+  flex: 1;
+  border: 1px solid #8888ed;
+  border-radius: 2rem;
+  font-size: 0.85rem;
+  padding: 0.65rem;
+  cursor: pointer;
+}
+.step-row [aria-pressed="true"] {
+  background: #ff0;
+  color: #000096;
+}
+.panel-tools button:disabled {
+  opacity: 0.6;
+}
+@media (max-width: 900px) {
+  .admin-main table.club-list,
+  .admin-main table.club-list tbody {
+    display: block;
+  }
+  .club-list thead {
+    display: none;
+  }
+  .admin-main table.club-list tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.6rem;
+    padding: 1rem;
+    border: 1px solid #8383ec;
+    border-radius: 0.8rem;
+    margin: 0.8rem 0;
+  }
+  .admin-main table.club-list td {
+    display: block;
+    padding: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .club-list td:nth-child(5):after {
+    content: " jugadores";
+  }
+  .club-list td:last-child {
+    grid-column: 1/-1;
+  }
+  .club-list td:last-child > div {
+    flex-wrap: wrap;
+  }
+}
+
+.portrait-edit {
+  display: grid;
+  justify-items: center;
+  cursor: pointer;
+  flex: none;
+}
+.portrait-edit img {
+  border-radius: 0.6rem;
+}
+.portrait-edit small {
+  text-decoration: underline;
+}
+@media (max-width: 620px) {
+  .admin-main .admin-metrics:has(> :nth-child(9)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .admin-main .admin-metrics:has(> :nth-child(9)) .admin-stat-card:last-child {
+    grid-column: 1/-1;
+  }
+  .admin-main .admin-stat-card p:first-of-type {
+    font-size: 0.78rem;
+  }
+  .admin-main .admin-stat-card .stat-symbol {
+    font-size: 1.25rem;
+  }
+}
+.admin-main .admin-stat-card {
+  background-image: linear-gradient(115deg, transparent 50%, #5555ff35);
+}
+.admin-main .admin-stat-card .stat-symbol {
+  opacity: 0.95;
+}
+.mod-grid .suspension b {
+  overflow-wrap: anywhere;
+}
+.admin-sidebar-nav .fold svg:last-child {
+  margin-left: auto;
+}
+.admin-main :is(.card, .step-row) button:focus-visible,
+.admin-topbar summary:focus-visible {
+  outline: 3px solid #00e8ff;
+  outline-offset: 2px;
+}
+
+.admin-arena .admin-main:has(.panel-tools) .table-scroll {
+  min-width: 0;
+}
+.admin-main .club-list .club-mark {
+  float: none;
+}
+.admin-main .roster-table .portrait-edit small {
+  font-size: 0.7rem;
+}
+.admin-main .admin-season-strip .progress-ring span {
+  color: #000096;
+}
+.admin-main .admin-season-strip .progress-ring {
+  width: 4rem;
+}
+.admin-main .admin-metrics .admin-stat-card:last-child:nth-child(9) {
+  grid-column: auto;
+}
+@media (max-width: 620px) {
+  .admin-main .admin-metrics .admin-stat-card:last-child:nth-child(9) {
+    grid-column: 1/-1;
+  }
+}
+
+.admin-main .step-row > button {
+  background: #eeeeff;
+  color: #000076;
+  font-weight: 700;
+}
+.admin-main .step-row > button[aria-pressed="true"] {
+  background: #ff0;
+}
+.club-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
+  gap: 1rem;
+}
+.club-grid article {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr;
+  gap: 0.8rem;
+  background: linear-gradient(135deg, #000091, #2222ca);
+  color: white;
+  padding: 1.2rem;
+  border: 1px solid #6060ff;
+  border-radius: 0.8rem;
+}
+.club-grid article h2 {
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: white;
+  overflow-wrap: anywhere;
+}
+.club-grid .club-mark {
+  background-color: white;
+  color: #000096;
+  font-weight: 900;
+  width: 3.7rem;
+  height: 3.7rem;
+}
+.club-grid article p,
+.club-grid footer {
+  grid-column: 1/-1;
+  color: white;
+  font-size: 0.9rem;
+}
+.club-grid footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: bold;
+  color: #ff0;
+}
+.club-grid button {
+  border: 1px solid;
+  border-radius: 2rem;
+  padding: 0.45rem 1.1rem;
+  cursor: pointer;
+}

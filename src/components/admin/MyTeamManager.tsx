@@ -1,13 +1,20 @@
 "use client";
+import { Portrait } from "./Portrait";
+import { Directory, useDirectory } from "./Directory";
 
 import { useActionState, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import type { Team, PlayerPosition, PlayerStatus } from "@prisma/client";
-import { positionLabel, playerFullName, mapEfhubPosition, splitEfhubName, MAX_FEATURED_PLAYERS_PER_TEAM } from "@/lib/format";
+import {
+  positionLabel,
+  playerFullName,
+  mapEfhubPosition,
+  splitEfhubName,
+  MAX_FEATURED_PLAYERS_PER_TEAM,
+} from "@/lib/format";
 import { ActiveStatusBadge } from "@/components/StatusBadge";
 import { LogoFileInput } from "@/components/admin/LogoFileInput";
 import { Modal } from "@/components/admin/Modal";
-import { PlayerCardThumb } from "@/components/PlayerCardThumb";
 import { EfhubCardPicker } from "@/components/admin/EfhubCardPicker";
 import {
   updateMyTeamAction,
@@ -22,6 +29,7 @@ import {
 import type { EfhubCardInput } from "@/app/admin/(protected)/jugadores/actions";
 
 type PlayerRow = {
+  portrait?: { image: string } | null;
   id: string;
   firstName: string;
   lastName: string | null;
@@ -30,11 +38,26 @@ type PlayerRow = {
   status: PlayerStatus;
   birthDate: Date | null;
   featuredOnTeamCard: boolean;
-  efhubCard: { name: string; cardImageUrl: string | null; overall: number | null; position: string | null } | null;
-  _count: { goals: number; cards: number; sanctions: number; participations: number };
+  efhubCard: {
+    name: string;
+    cardImageUrl: string | null;
+    overall: number | null;
+    position: string | null;
+  } | null;
+  _count: {
+    goals: number;
+    cards: number;
+    sanctions: number;
+    participations: number;
+  };
 };
 
-const POSITIONS: PlayerPosition[] = ["ARQUERO", "DEFENSOR", "MEDIOCAMPISTA", "DELANTERO"];
+const POSITIONS: PlayerPosition[] = [
+  "ARQUERO",
+  "DEFENSOR",
+  "MEDIOCAMPISTA",
+  "DELANTERO",
+];
 const emptyState: FormState = {};
 
 function toInputDate(date: Date | null) {
@@ -43,65 +66,173 @@ function toInputDate(date: Date | null) {
 }
 
 function TeamProfileForm({ team }: { team: Team }) {
-  const [state, formAction, pending] = useActionState(updateMyTeamAction, emptyState);
+  const [state, formAction, pending] = useActionState(
+    updateMyTeamAction,
+    emptyState,
+  );
 
+  const [social, setSocial] = useState(false);
   return (
-    <form action={formAction} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <div className="sm:col-span-2 flex items-center gap-4">
-        {team.logoUrl ? (
-          <Image src={team.logoUrl} alt={team.name} width={56} height={56} unoptimized className="rounded-lg object-contain" />
-        ) : (
-          <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-[var(--color-gray-100)] text-xs font-bold text-[var(--color-gray-500)]">
-            {team.shortName}
-          </div>
-        )}
-        <p className="text-xs text-[var(--color-gray-500)]">Logo del equipo — subilo abajo.</p>
+    <form
+      onInvalidCapture={(e) =>
+        setSocial(!!(e.target as HTMLElement).closest("[data-social]"))
+      }
+      action={formAction}
+      className="grid grid-cols-1 gap-4 sm:grid-cols-2"
+    >
+      <div className="step-row">
+        <button
+          type="button"
+          aria-pressed={!social}
+          onClick={() => setSocial(false)}
+        >
+          1 · Datos
+        </button>
+        <button
+          type="button"
+          aria-pressed={social}
+          onClick={() => setSocial(true)}
+        >
+          2 · Redes
+        </button>
       </div>
-      <div>
-        <label className="field-label">Nombre del equipo</label>
-        <input name="name" required defaultValue={team.name} className="input" />
-      </div>
-      <div>
-        <label className="field-label">Abreviatura</label>
-        <input name="shortName" required maxLength={6} defaultValue={team.shortName} className="input" />
-      </div>
-      <div>
-        <label className="field-label">Delegado / contacto</label>
-        <input name="delegateName" defaultValue={team.delegateName ?? ""} className="input" />
-      </div>
-      <div>
-        <label className="field-label">Teléfono</label>
-        <input name="delegatePhone" defaultValue={team.delegatePhone ?? ""} className="input" />
-      </div>
-      <div>
-        <label className="field-label">Correo del delegado</label>
-        <input name="delegateEmail" type="email" defaultValue={team.delegateEmail ?? ""} className="input" />
-      </div>
-      <div>
-        <label className="field-label">Gamertag / ID de plataforma</label>
-        <input name="gamertag" placeholder="PSN, Xbox Live, EA ID…" defaultValue={team.gamertag ?? ""} className="input" />
-      </div>
-      <div>
-        <label className="field-label">Cancha / estadio</label>
-        <input name="homeVenue" defaultValue={team.homeVenue ?? ""} className="input" />
-      </div>
-      <LogoFileInput />
-
-      <div className="sm:col-span-2">
-        <p className="field-label mb-2">Redes y streaming (opcional, link completo)</p>
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <input name="instagramUrl" placeholder="Instagram" defaultValue={team.instagramUrl ?? ""} className="input" />
-          <input name="facebookUrl" placeholder="Facebook" defaultValue={team.facebookUrl ?? ""} className="input" />
-          <input name="youtubeUrl" placeholder="YouTube" defaultValue={team.youtubeUrl ?? ""} className="input" />
-          <input name="twitchUrl" placeholder="Twitch" defaultValue={team.twitchUrl ?? ""} className="input" />
-          <input name="discordUrl" placeholder="Discord" defaultValue={team.discordUrl ?? ""} className="input" />
-          <input name="tiktokUrl" placeholder="TikTok" defaultValue={team.tiktokUrl ?? ""} className="input" />
+      <div style={{ display: social ? "none" : "contents" }}>
+        <div className="sm:col-span-2 flex items-center gap-4">
+          {team.logoUrl ? (
+            <Image
+              src={team.logoUrl}
+              alt={team.name}
+              width={56}
+              height={56}
+              unoptimized
+              className="rounded-lg object-contain"
+            />
+          ) : (
+            <div className="flex h-14 w-14 items-center justify-center rounded-lg bg-[var(--color-gray-100)] text-xs font-bold text-[var(--color-gray-500)]">
+              {team.shortName}
+            </div>
+          )}
+          <p className="text-xs text-[var(--color-gray-500)]">
+            Logo del equipo — subilo abajo.
+          </p>
         </div>
+        <div>
+          <label className="field-label">Nombre del equipo</label>
+          <input
+            name="name"
+            required
+            defaultValue={team.name}
+            className="input"
+          />
+        </div>
+        <div>
+          <label className="field-label">Abreviatura</label>
+          <input
+            name="shortName"
+            required
+            maxLength={6}
+            defaultValue={team.shortName}
+            className="input"
+          />
+        </div>
+        <div>
+          <label className="field-label">Delegado / contacto</label>
+          <input
+            name="delegateName"
+            defaultValue={team.delegateName ?? ""}
+            className="input"
+          />
+        </div>
+        <div>
+          <label className="field-label">Teléfono</label>
+          <input
+            name="delegatePhone"
+            defaultValue={team.delegatePhone ?? ""}
+            className="input"
+          />
+        </div>
+        <div>
+          <label className="field-label">Correo del delegado</label>
+          <input
+            name="delegateEmail"
+            type="email"
+            defaultValue={team.delegateEmail ?? ""}
+            className="input"
+          />
+        </div>
+        <div>
+          <label className="field-label">Gamertag / ID de plataforma</label>
+          <input
+            name="gamertag"
+            placeholder="PSN, Xbox Live, EA ID…"
+            defaultValue={team.gamertag ?? ""}
+            className="input"
+          />
+        </div>
+        <div>
+          <label className="field-label">Cancha / estadio</label>
+          <input
+            name="homeVenue"
+            defaultValue={team.homeVenue ?? ""}
+            className="input"
+          />
+        </div>
+        <LogoFileInput />
       </div>
-
-      {state.error && <p className="field-error sm:col-span-2">{state.error}</p>}
-      {state.success && <p className="text-sm font-medium text-[var(--color-green-text)] sm:col-span-2">{state.success}</p>}
-
+      <div data-social style={{ display: social ? "contents" : "none" }}>
+        {" "}
+        <div className="sm:col-span-2">
+          <p className="field-label mb-2">
+            Redes y streaming (opcional, link completo)
+          </p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <input
+              name="instagramUrl"
+              placeholder="Instagram"
+              defaultValue={team.instagramUrl ?? ""}
+              className="input"
+            />
+            <input
+              name="facebookUrl"
+              placeholder="Facebook"
+              defaultValue={team.facebookUrl ?? ""}
+              className="input"
+            />
+            <input
+              name="youtubeUrl"
+              placeholder="YouTube"
+              defaultValue={team.youtubeUrl ?? ""}
+              className="input"
+            />
+            <input
+              name="twitchUrl"
+              placeholder="Twitch"
+              defaultValue={team.twitchUrl ?? ""}
+              className="input"
+            />
+            <input
+              name="discordUrl"
+              placeholder="Discord"
+              defaultValue={team.discordUrl ?? ""}
+              className="input"
+            />
+            <input
+              name="tiktokUrl"
+              placeholder="TikTok"
+              defaultValue={team.tiktokUrl ?? ""}
+              className="input"
+            />
+          </div>
+        </div>
+      </div>{" "}
+      {state.error && (
+        <p className="field-error sm:col-span-2">{state.error}</p>
+      )}
+      {state.success && (
+        <p className="text-sm font-medium text-[var(--color-green-text)] sm:col-span-2">
+          {state.success}
+        </p>
+      )}
       <div className="sm:col-span-2">
         <button type="submit" disabled={pending} className="btn btn-primary">
           {pending ? "Guardando…" : "Guardar cambios"}
@@ -111,15 +242,26 @@ function TeamProfileForm({ team }: { team: Team }) {
   );
 }
 
-function PlayerForm({ mode, player, onDone }: { mode: "create" | "edit"; player?: PlayerRow; onDone: () => void }) {
-  const action = mode === "create" ? createMyPlayerAction : updateMyPlayerAction;
+function PlayerForm({
+  mode,
+  player,
+  onDone,
+}: {
+  mode: "create" | "edit";
+  player?: PlayerRow;
+  onDone: () => void;
+}) {
+  const action =
+    mode === "create" ? createMyPlayerAction : updateMyPlayerAction;
   const [state, formAction, pending] = useActionState(action, emptyState);
 
   // Nombre, apellido y posición se vuelven controlados para que, al crear
   // un jugador, elegir una carta de eFHUB pueda autocompletarlos.
   const [firstName, setFirstName] = useState(player?.firstName ?? "");
   const [lastName, setLastName] = useState(player?.lastName ?? "");
-  const [position, setPosition] = useState<PlayerPosition>(player?.position ?? "DELANTERO");
+  const [position, setPosition] = useState<PlayerPosition>(
+    player?.position ?? "DELANTERO",
+  );
 
   // Sólo se usa en modo "create": la carta elegida todavía no se puede
   // guardar (no existe el jugador), así que viaja como JSON en un input
@@ -134,13 +276,24 @@ function PlayerForm({ mode, player, onDone }: { mode: "create" | "edit"; player?
   return (
     <form action={formAction} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       {mode === "edit" && <input type="hidden" name="id" value={player!.id} />}
-      {mode === "create" && pickedCard && <input type="hidden" name="efhubCard" value={JSON.stringify(pickedCard)} />}
+      {mode === "create" && pickedCard && (
+        <input
+          type="hidden"
+          name="efhubCard"
+          value={JSON.stringify(pickedCard)}
+        />
+      )}
 
       {mode === "create" && (
         <EfhubCardPicker
           selected={
             pickedCard
-              ? { name: pickedCard.name, cardImageUrl: pickedCard.cardImageUrl, overall: pickedCard.overall, position: pickedCard.position }
+              ? {
+                  name: pickedCard.name,
+                  cardImageUrl: pickedCard.cardImageUrl,
+                  overall: pickedCard.overall,
+                  position: pickedCard.position,
+                }
               : null
           }
           onPick={(card) => {
@@ -156,19 +309,44 @@ function PlayerForm({ mode, player, onDone }: { mode: "create" | "edit"; player?
 
       <div>
         <label className="field-label">Nombre</label>
-        <input name="firstName" required value={firstName} onChange={(e) => setFirstName(e.target.value)} className="input" />
+        <input
+          name="firstName"
+          required
+          value={firstName}
+          onChange={(e) => setFirstName(e.target.value)}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Apellido (opcional)</label>
-        <input name="lastName" value={lastName} onChange={(e) => setLastName(e.target.value)} className="input" />
+        <input
+          name="lastName"
+          value={lastName}
+          onChange={(e) => setLastName(e.target.value)}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Número de camiseta</label>
-        <input name="jerseyNumber" type="number" min={0} max={99} required defaultValue={player?.jerseyNumber} className="input" />
+        <input
+          name="jerseyNumber"
+          type="number"
+          min={0}
+          max={99}
+          required
+          defaultValue={player?.jerseyNumber}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Posición</label>
-        <select name="position" required value={position} onChange={(e) => setPosition(e.target.value as PlayerPosition)} className="input">
+        <select
+          name="position"
+          required
+          value={position}
+          onChange={(e) => setPosition(e.target.value as PlayerPosition)}
+          className="input"
+        >
           {POSITIONS.map((p) => (
             <option key={p} value={p}>
               {positionLabel(p)}
@@ -178,11 +356,21 @@ function PlayerForm({ mode, player, onDone }: { mode: "create" | "edit"; player?
       </div>
       <div>
         <label className="field-label">Fecha de nacimiento (opcional)</label>
-        <input name="birthDate" type="date" defaultValue={toInputDate(player?.birthDate ?? null)} className="input" />
+        <input
+          name="birthDate"
+          type="date"
+          defaultValue={toInputDate(player?.birthDate ?? null)}
+          className="input"
+        />
       </div>
       <div>
         <label className="field-label">Estado</label>
-        <select name="status" required defaultValue={player?.status ?? "ACTIVO"} className="input">
+        <select
+          name="status"
+          required
+          defaultValue={player?.status ?? "ACTIVO"}
+          className="input"
+        >
           <option value="ACTIVO">Activo</option>
           <option value="INACTIVO">Inactivo</option>
         </select>
@@ -194,7 +382,12 @@ function PlayerForm({ mode, player, onDone }: { mode: "create" | "edit"; player?
           onPick={async (card) => {
             const result = await setMyPlayerEfhubCardAction(player.id, card);
             if (result.error) return result.error;
-            setEditCard({ name: card.name, cardImageUrl: card.cardImageUrl, overall: card.overall, position: card.position });
+            setEditCard({
+              name: card.name,
+              cardImageUrl: card.cardImageUrl,
+              overall: card.overall,
+              position: card.position,
+            });
           }}
           onClear={async () => {
             await clearMyPlayerEfhubCardAction(player.id);
@@ -203,11 +396,17 @@ function PlayerForm({ mode, player, onDone }: { mode: "create" | "edit"; player?
         />
       )}
 
-      {state.error && <p className="field-error sm:col-span-2">{state.error}</p>}
+      {state.error && (
+        <p className="field-error sm:col-span-2">{state.error}</p>
+      )}
 
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" disabled={pending} className="btn btn-primary">
-          {pending ? "Guardando…" : mode === "create" ? "Cargar jugador" : "Guardar cambios"}
+          {pending
+            ? "Guardando…"
+            : mode === "create"
+              ? "Cargar jugador"
+              : "Guardar cambios"}
         </button>
         <button type="button" onClick={onDone} className="btn btn-outline">
           Cancelar
@@ -217,23 +416,42 @@ function PlayerForm({ mode, player, onDone }: { mode: "create" | "edit"; player?
   );
 }
 
-export function MyTeamManager({ team, players }: { team: Team; players: PlayerRow[] }) {
-  const [panel, setPanel] = useState<{ mode: "create" | "edit"; player?: PlayerRow } | null>(null);
-  const featuredCount = useMemo(() => players.filter((p) => p.featuredOnTeamCard).length, [players]);
+export function MyTeamManager({
+  team,
+  players,
+}: {
+  team: Team;
+  players: PlayerRow[];
+}) {
+  const tools = useDirectory();
+  const [panel, setPanel] = useState<{
+    mode: "create" | "edit";
+    player?: PlayerRow;
+  } | null>(null);
+  const filtered = players.filter((p) =>
+    tools.accept(
+      playerFullName(p) + " " + p.jerseyNumber,
+      p.status,
+      p.position,
+    ),
+  );
+  const featuredCount = useMemo(
+    () => players.filter((p) => p.featuredOnTeamCard).length,
+    [players],
+  );
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="admin-page-heading">
-        <p className="arena-overline">Panel del delegado</p>
-        <h1>{team.name}.</h1>
-        <p className="text-sm text-[var(--color-gray-500)]">
-          Gestioná el perfil y los jugadores de {team.name}. Los resultados, goles y tarjetas los carga la liga.
-        </p>
-      </div>
-
-      <nav aria-label="Gestión de mi equipo" className="flex flex-wrap gap-4 text-sm">
-        <a href="#datos-del-equipo" className="underline font-semibold">Editar datos y escudo</a>
-        <a href="#jugadores-del-equipo" className="underline font-semibold">Agregar jugadores y cartas eFHUB</a>
+      <nav
+        aria-label="Gestión de mi equipo"
+        className="flex flex-wrap gap-4 text-sm"
+      >
+        <a href="#datos-del-equipo" className="underline font-semibold">
+          Editar datos y escudo
+        </a>
+        <a href="#jugadores-del-equipo" className="underline font-semibold">
+          Agregar jugadores y cartas eFHUB
+        </a>
       </nav>
       <div id="datos-del-equipo" className="card p-5">
         <h2 className="section-title mb-4">Datos del equipo y escudo</h2>
@@ -241,19 +459,54 @@ export function MyTeamManager({ team, players }: { team: Team; players: PlayerRo
       </div>
 
       <div id="jugadores-del-equipo" className="flex flex-col gap-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="section-title">Jugadores y cartas eFHUB</h2>
-          <button className="btn btn-primary" onClick={() => setPanel({ mode: "create" })}>
+          <button
+            className="btn btn-primary"
+            onClick={() => setPanel({ mode: "create" })}
+          >
             + Nuevo jugador
           </button>
         </div>
 
-        <Modal open={!!panel} onClose={() => setPanel(null)} title={panel?.mode === "create" ? "Cargar jugador" : "Editar jugador"}>
-          {panel && <PlayerForm mode={panel.mode} player={panel.player} onDone={() => setPanel(null)} />}
+        <Directory
+          tools={tools}
+          title="Jugadores"
+          headers={[
+            "Jugador",
+            "Equipo",
+            "Dorsal",
+            "Posición",
+            "Goles",
+            "Tarjetas",
+            "Estado",
+          ]}
+          rows={filtered.map((p) => [
+            playerFullName(p),
+            team.name,
+            p.jerseyNumber,
+            positionLabel(p.position),
+            p._count.goals,
+            p._count.cards,
+            p.status,
+          ])}
+        />
+        <Modal
+          open={!!panel}
+          onClose={() => setPanel(null)}
+          title={panel?.mode === "create" ? "Cargar jugador" : "Editar jugador"}
+        >
+          {panel && (
+            <PlayerForm
+              mode={panel.mode}
+              player={panel.player}
+              onDone={() => setPanel(null)}
+            />
+          )}
         </Modal>
 
         <div className="card p-3 sm:p-5">
-          {players.length === 0 ? (
+          {filtered.length === 0 ? (
             <p className="empty-state">
               <strong>Sin datos registrados</strong>
             </p>
@@ -271,12 +524,19 @@ export function MyTeamManager({ team, players }: { team: Team; players: PlayerRo
                   </tr>
                 </thead>
                 <tbody>
-                  {players.map((p) => (
+                  {filtered.map((p) => (
                     <tr key={p.id}>
-                      <td className="font-bold text-[var(--color-gray-500)]">{p.jerseyNumber}</td>
+                      <td className="font-bold text-[var(--color-gray-500)]">
+                        {p.jerseyNumber}
+                      </td>
                       <td className="font-semibold text-[var(--color-navy-900)]">
                         <span className="flex items-center gap-2">
-                          <PlayerCardThumb name={playerFullName(p)} cardImageUrl={p.efhubCard?.cardImageUrl} size={48} />
+                          <Portrait
+                            id={p.id}
+                            name={playerFullName(p)}
+                            photo={p.portrait?.image}
+                            card={p.efhubCard?.cardImageUrl}
+                          />
                           {playerFullName(p)}
                         </span>
                       </td>
@@ -286,7 +546,8 @@ export function MyTeamManager({ team, players }: { team: Team; players: PlayerRo
                       </td>
                       <td className="text-center">
                         {(() => {
-                          const atLimit = featuredCount >= MAX_FEATURED_PLAYERS_PER_TEAM;
+                          const atLimit =
+                            featuredCount >= MAX_FEATURED_PLAYERS_PER_TEAM;
                           const disabled = !p.featuredOnTeamCard && atLimit;
                           return (
                             <form action={toggleMyPlayerFeaturedAction}>
@@ -311,7 +572,12 @@ export function MyTeamManager({ team, players }: { team: Team; players: PlayerRo
                       </td>
                       <td>
                         <div className="flex flex-wrap gap-1.5">
-                          <button className="btn btn-ghost !px-2 !py-1 text-xs" onClick={() => setPanel({ mode: "edit", player: p })}>
+                          <button
+                            className="btn btn-ghost !px-2 !py-1 text-xs"
+                            onClick={() =>
+                              setPanel({ mode: "edit", player: p })
+                            }
+                          >
                             Editar
                           </button>
                           <form action={toggleMyPlayerStatusAction}>

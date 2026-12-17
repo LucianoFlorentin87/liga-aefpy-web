@@ -196,3 +196,11 @@
     width: 5.5rem;
   }
 }
+
+.account-security code {
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.account-security details + details {
+  margin-top: 0;
+}

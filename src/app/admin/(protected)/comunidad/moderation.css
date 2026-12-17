@@ -84,3 +84,86 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.moderation .admin-totals {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.6rem;
+}
+.moderation .admin-totals b {
+  border-radius: 0.8rem;
+  padding: 1.2rem;
+  cursor: default;
+  border-bottom: 4px solid #3636ff;
+}
+.moderation .admin-totals b:first-child {
+  border-color: #ff0082;
+}
+.mod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(19rem, 100%), 1fr));
+  gap: 1rem;
+  margin-top: 1rem;
+}
+.moderation .suspension {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.75rem;
+  margin: 0;
+  border: 1px solid #ddddff;
+}
+.moderation .suspension b {
+  min-width: 0;
+}
+.suspension small {
+  display: block;
+  font-weight: 500;
+}
+.suspension i,
+.club-mark {
+  float: left;
+  display: grid;
+  place-items: center;
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 50%;
+  color: white;
+  background: #3232ed center/cover;
+  margin-right: 0.5rem;
+  font-style: normal;
+}
+.suspension span {
+  background: #ceffe5;
+  color: #075d39;
+  padding: 0.3rem 0.55rem;
+  border-radius: 2rem;
+  font-weight: bold;
+  font-size: 0.75rem;
+}
+.suspension span[data-block="true"] {
+  color: #992147;
+  background: #ffdbea;
+  max-width: 8rem;
+}
+.decision {
+  padding: 0.8rem;
+  border-left: 3px solid #3232ed;
+  background: #f1f2ff;
+  color: #000076;
+  margin: 0.5rem 0;
+}
+.mod-grid:empty:before {
+  content: "No hay perfiles para este filtro.";
+}
+@media (max-width: 620px) {
+  .moderation .admin-totals b {
+    padding: 0.6rem;
+    font-size: 0.75rem;
+  }
+  .moderation .panel-tools {
+    display: grid;
+  }
+  .moderation .suspension {
+    padding: 0.75rem;
+  }
+}

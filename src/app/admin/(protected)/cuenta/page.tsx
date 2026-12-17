@@ -1,3 +1,4 @@
+import { Factor } from "./Authenticator";
 import { requireAuth } from "@/lib/permissions";
 import { roleLabel } from "@/lib/format";
 import { prisma } from "@/lib/db";
@@ -15,6 +16,14 @@ const date = (d: Date, time = false) =>
   });
 export default async function CuentaPage() {
   const { user, session } = await requireAuth();
+  const [factor, access] = await Promise.all([
+    prisma.staffFactor.count({ where: { userId: user.id } }),
+    prisma.staffAccess.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+  ]);
   const [profile, team, logs] = await Promise.all([
     prisma.accountProfile.findUnique({ where: { userId: user.id } }),
     user.teamId
@@ -70,9 +79,28 @@ export default async function CuentaPage() {
             sesiones.
           </p>
           <ChangePasswordForm />
+          <Factor
+            recovered={
+              !!session.recoveredUntil && session.recoveredUntil > new Date().getTime()
+            }
+            enabled={factor > 0}
+          />
           <OtherSessions />
         </section>
       </Editor>
+      <section className="account-log card">
+        <h2 className="section-title">Últimos accesos</h2>
+        {access.length ? (
+          access.map((a) => (
+            <div key={a.id}>
+              {a.device}
+              <time>{date(a.createdAt, true)}</time>
+            </div>
+          ))
+        ) : (
+          <p>Los dispositivos aparecerán a partir de tu próximo ingreso.</p>
+        )}
+      </section>
       <section className="account-log card">
         <h2 className="section-title">
           <FaClockRotateLeft />

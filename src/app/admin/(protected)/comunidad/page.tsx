@@ -1,3 +1,4 @@
+import { Decision } from "./Decision";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -7,7 +8,13 @@ import { moderate } from "@/app/(public)/comunidad/results";
 import { when } from "@/app/(public)/comunidad/data";
 import "./moderation.css";
 
-export default async function CommunityAdmin() {
+export default async function CommunityAdmin({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string; estado?: string }>;
+}) {
+  const { q = "", estado = "" } = await searchParams;
+  const now = new Date();
   const staff = await requireActiveUser();
   if (staff?.session.role !== "SUPERADMIN") notFound();
   const [cases, players, confirmed, reports] = await Promise.all([
@@ -20,7 +27,14 @@ export default async function CommunityAdmin() {
     }),
     prisma.gamer.findMany({
       orderBy: { alias: "asc" },
-      select: { id: true, alias: true, suspendedUntil: true, suspended: true },
+      select: {
+        id: true,
+        alias: true,
+        photo: true,
+        platforms: true,
+        suspendedUntil: true,
+        suspended: true,
+      },
     }),
     prisma.communityResult.count({ where: { state: "confirmed" } }),
     prisma.communityResult.findMany({
@@ -37,9 +51,14 @@ export default async function CommunityAdmin() {
       },
     }),
   ]);
+  const sanctions = await prisma.activityLog.findMany({
+    where: { message: { startsWith: "Comunidad · " } },
+    orderBy: { createdAt: "desc" },
+    take: 20,
+  });
   const names = new Map(players.map((p) => [p.id, p.alias]));
   return (
-    <main className="moderation">
+    <div className="moderation">
       <strong>Liga AEFPY / Juego limpio</strong>
       <h1>Comunidad</h1>
       <div className="admin-totals">
@@ -104,17 +123,11 @@ export default async function CommunityAdmin() {
                 placeholder="Visible para ambos jugadores"
               />
             </label>
-            <button name="op" value="resolve">
-              Validar marcador
-            </button>
+            <Decision op="resolve">Validar marcador</Decision>
             {r.offender && (
-              <button name="op" value="penalty">
-                Sancionar · 0–3 y −1 punto
-              </button>
+              <Decision op="penalty">Sancionar · 0–3 y −1 punto</Decision>
             )}
-            <button name="op" value="void">
-              Anular partido
-            </button>
+            <Decision op="void">Anular partido</Decision>
           </form>
         </article>
       ))}
@@ -123,41 +136,97 @@ export default async function CommunityAdmin() {
         Se aplican únicamente al perfil gamer.{" "}
         <Link href="/comunidad#perfil">Ver reportes de jugadores</Link>
       </p>
-      {players.map((p) => (
-        <form key={p.id} className="suspension" action={moderate}>
-          <input type="hidden" name="target" value={p.id} />
-          <b>{p.alias}</b>
-          <span>
-            {p.suspended
-              ? "Suspendido"
-              : p.suspendedUntil && p.suspendedUntil > new Date()
-                ? "Hasta " + when(p.suspendedUntil)
-                : "Activo"}
-          </span>
-          <select
-            required
-            aria-label={"Suspensión de " + p.alias}
-            name="days"
-            defaultValue=""
-          >
-            <option value="" disabled>
-              Duración
-            </option>
-            {[1, 3, 7, 30].map((d) => (
-              <option key={d} value={d}>
-                {d} {d === 1 ? "día" : "días"}
-              </option>
-            ))}
-            <option value="0">Levantar temporal</option>
-          </select>
-          <button name="op" value="suspendDays">
-            Aplicar
-          </button>
-        </form>
+      <form className="panel-tools">
+        <input
+          type="search"
+          name="q"
+          aria-label="Buscar jugador"
+          placeholder="Buscar por apodo"
+          defaultValue={q}
+        />
+        <select name="estado" aria-label="Estado" defaultValue={estado}>
+          <option value="">Todos los estados</option>
+          <option value="activo">Activos</option>
+          <option value="suspendido">Suspendidos</option>
+        </select>
+        <button>Filtrar</button>
+        <Link href="/admin/comunidad">Limpiar</Link>
+      </form>
+      <div className="mod-grid">
+        {players
+          .filter(
+            (p) =>
+              p.alias.toLowerCase().includes(q.toLowerCase()) &&
+              (!estado ||
+                estado ===
+                  (p.suspended || (p.suspendedUntil && p.suspendedUntil > now)
+                    ? "suspendido"
+                    : "activo")),
+          )
+          .map((p) => (
+            <form
+              key={p.id}
+              className="suspension"
+              data-alias={p.alias}
+              action={moderate}
+            >
+              <input type="hidden" name="target" value={p.id} />
+              <b>
+                <i
+                  style={
+                    p.photo ? { backgroundImage: "url(" + p.photo + ")" } : {}
+                  }
+                >
+                  {!p.photo && p.alias.slice(0, 2)}
+                </i>
+                {p.alias}
+                <small>{p.platforms.join(" · ")}</small>
+              </b>
+              <span
+                data-block={
+                  !!(
+                    p.suspended ||
+                    (p.suspendedUntil && p.suspendedUntil > now)
+                  )
+                }
+              >
+                {p.suspended
+                  ? "Suspendido"
+                  : p.suspendedUntil && p.suspendedUntil > new Date()
+                    ? "Hasta " + when(p.suspendedUntil)
+                    : "Activo"}
+              </span>
+              <select
+                required
+                aria-label={"Suspensión de " + p.alias}
+                name="days"
+                defaultValue=""
+              >
+                <option value="" disabled>
+                  Duración
+                </option>
+                {[1, 3, 7, 30].map((d) => (
+                  <option key={d} value={d}>
+                    {d} {d === 1 ? "día" : "días"}
+                  </option>
+                ))}
+                <option value="0">Levantar temporal</option>
+              </select>
+              <Decision op="suspendDays">Aplicar</Decision>
+            </form>
+          ))}
+      </div>
+      <h2>Historial de sanciones</h2>
+      {!sanctions.length && <p>Sin suspensiones registradas.</p>}
+      {sanctions.map((s) => (
+        <p key={s.id} className="decision">
+          {when(s.createdAt)} · {s.message}
+        </p>
       ))}
       <h2>Últimas decisiones</h2>
+      {!reports.length && <p>No se resolvieron casos todavía.</p>}
       {reports.map((r) => (
-        <p key={r.meetupId}>
+        <p className="decision" key={r.meetupId}>
           {r.meetup.title} ·{" "}
           {r.state === "void"
             ? "Anulado"
@@ -167,6 +236,6 @@ export default async function CommunityAdmin() {
           · {r.decision}
         </p>
       ))}
-    </main>
+    </div>
   );
 }
