@@ -1,4 +1,67 @@
 /* Shared panel navigation and working surfaces. */
+:root[data-theme="dark"] #admin-main {
+  color-scheme:dark;
+  --background:#05052a;
+  --foreground:#f5f6ff;
+  --color-surface:#101044;
+  --color-navy-900:#fff;
+  --color-navy-100:#25256c;
+  --color-red-accent:#ff0;
+  --color-gray-50:#111143;
+  --color-gray-100:#1d1d5e;
+  --color-gray-200:#393981;
+  --color-gray-300:#6666b5;
+  --color-gray-400:#a8afe0;
+  --color-gray-500:#bfc6eb;
+  --color-gray-600:#d4d8fa;
+  --color-gray-700:#e2e5ff;
+  --color-gray-800:#eef0ff;
+  --color-gray-900:#fff;
+  --panel-border:var(--color-gray-200);
+  --panel-tint:var(--color-gray-100);
+  background:var(--background);
+  color:var(--foreground);
+}
+:root[data-theme="dark"] #admin-main {
+  & h1, & .ops, & .panel-tools, & .moderation .suspension,
+  & .step-row>button, & .btn-ghost, & td[data-field]::before,
+  & table thead th, & table td:is([data-field=Partido],[data-field=Nombre],[data-field=Jugador]),
+  & td[data-field=Acciones] .btn-ghost,
+  & nav:not(.workspace-nav) a:not([aria-current]) {color:var(--foreground)}
+  & .admin-page-heading .arena-overline, &[data-section=comite] header>p:first-child {color:#ff0}
+  & :is(.opsBox,.ops table td,.moderation article,.moderation .decision,table:has(td[data-field]) tbody tr) {
+    background:var(--color-surface);
+    border-color:var(--panel-border);
+    color:var(--foreground);
+  }
+  & :is(.opsBox button,.ops summary,.ops table th,.step-row>button) {
+    background:var(--panel-tint);
+    color:var(--foreground);
+    border-color:var(--panel-border);
+  }
+  & :is(.opsBox button[aria-pressed=true],.opsBox .opsPrimary,.step-row>button[aria-pressed=true],.btn-primary,.btn-navy,.panel-tools button) {
+    background:#3132fe;
+    border-color:#5555ff;
+    color:white;
+  }
+  & :is(.opsBox .opsPrimary,.btn-primary,.btn-navy,.panel-tools button):enabled:hover,
+  & .step-row>button[aria-pressed=true] {background:#ff0;color:#000096}
+  & .opsBox button:disabled{background:transparent;color:var(--color-gray-500)}
+  & .btn-outline {background:transparent;border-color:#ff0;color:#ff0}
+  & .btn-outline:is(:hover,:focus-visible) {background:#ff0;color:#000096}
+  & :is(input:not([type=checkbox],[type=radio],[type=submit],[type=color]),select,textarea) {
+    background-color:#090935;
+    border-color:var(--color-gray-300);
+    color:var(--foreground);
+  }
+  & :is(input,textarea)::placeholder{color:var(--color-gray-400)}
+  & :is(input,select,textarea):focus-visible {outline:2px solid #ff0;outline-offset:2px}
+  & .ops table :is(td,th){border-color:var(--panel-border)}
+  & .workspace-nav, & .opsNav{box-shadow:0 0 0 1px #3939bb}
+  &[data-section=posiciones] td:nth-child(-n+2){color:white}
+  &[data-section=notificaciones] nav:not(.workspace-nav) a[aria-current]{background:#ff0;color:#000096}
+}
+:root[data-theme=dark] .admin-topbar .pop>div{background:#101044;color:white;border:1px solid #393981}
 #admin-main {
   --panel-blue:#08088f;
   --panel-tint:#eff0ff;
@@ -158,6 +221,7 @@
   #admin-main[data-section=posiciones] table td[data-field=Equipo]{grid-column:2/-1}
   #admin-main[data-section=posiciones] td:nth-child(-n+2){background:var(--panel-tint);color:var(--panel-blue)}
   #admin-main[data-section=posiciones] td:last-child{background:#ff0;color:var(--panel-blue)}
+  :root[data-theme=dark] #admin-main[data-section=posiciones] td[data-field=Pts]::before{color:var(--panel-blue)}
   #admin-main[data-section=usuarios] h1+div{flex-wrap:wrap}
 }
 #admin-main .admin-dialog-card{

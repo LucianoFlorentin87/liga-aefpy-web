@@ -1692,7 +1692,11 @@ table.data-table tbody tr:hover {
 .admin-arena .admin-main .admin-tool-card { border-color: var(--color-gray-200); min-width: 0; overflow-wrap: anywhere; }
 .admin-arena .admin-main .admin-tool-card:hover { border-color: #ff0082; }
 .admin-tool-card > div { gap: .4rem; flex-wrap: wrap; }
-.admin-tool-card > div > span:first-child { color: var(--color-red-accent); }
+.admin-tool-icon { background: #3132fe; color: #ff0; }
+.admin-tool-card:is(:hover, :focus-visible, :active) .admin-tool-icon {
+  background: #ff0;
+  color: #000096;
+}
 .admin-main :is(.btn-primary,.btn-outline,.btn-navy) { border-radius: 2rem; }
 .admin-arena .admin-main .btn-navy { background: #3132fe; color: #fff; }
 .admin-arena .admin-main .btn-navy:hover { background: #000096; }
