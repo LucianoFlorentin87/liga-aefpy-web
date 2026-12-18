@@ -24,12 +24,14 @@ export function useDirectory() {
   };
 }
 export function Directory({
+  report = false,
   tools,
   title,
   rows,
   headers,
 }: {
   tools: ReturnType<typeof useDirectory>;
+  report?: boolean;
   title: string;
   rows: Row[];
   headers: string[];
@@ -41,6 +43,7 @@ export function Directory({
     warn(false);
     try {
       let bytes: Uint8Array;
+      const crest = await (await fetch("/logo-liga-aefpy.png")).arrayBuffer();
       if (kind === "xlsx") {
         const { Workbook } = await import("exceljs");
         const book = new Workbook(),
@@ -49,20 +52,46 @@ export function Directory({
         sheet.columns.forEach((c) => {
           c.width = 27;
         });
-        sheet.getRow(1).font = { bold: true };
+        sheet.spliceRows(1, 0, ["", "Liga AEFPY / " + title]);
+        sheet.getRow(1).height = 42;
+        sheet.addImage(book.addImage({ buffer: crest, extension: "png" }), {
+          tl: { col: 0.2, row: 0.02 },
+          ext: { width: 43, height: 51 },
+        });
+        sheet.getRow(1).font = {
+          bold: true,
+          size: 17,
+          color: { argb: "FF000099" },
+        };
+        sheet.getRow(2).font = { bold: true, color: { argb: "FFFFFFFF" } };
+        sheet.getRow(2).fill = {
+          type: "pattern",
+          pattern: "solid",
+          fgColor: { argb: "FF000099" },
+        };
+        sheet.views = [{ state: "frozen", ySplit: 2 }];
         bytes = new Uint8Array(await book.xlsx.writeBuffer());
       } else {
         const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
         const doc = await PDFDocument.create(),
           font = await doc.embedFont(StandardFonts.Helvetica);
+        const mark = await doc.embedPng(crest);
         const width = 788 / headers.length;
         for (let i = 0; i < rows.length; i += 22) {
           const p = doc.addPage([842, 595]);
+          p.drawRectangle({
+            x: 0,
+            y: 537,
+            width: 842,
+            height: 58,
+            color: rgb(0, 0, 0.58),
+          });
+          p.drawImage(mark, { x: 26, y: 542, width: 36, height: 46 });
           p.drawText("Liga AEFPY / " + title + "   ·   " + (1 + i / 22), {
-            x: 26,
+            x: 74,
             y: 552,
             size: 18,
-            color: rgb(0, 0, 0.55),
+            color: rgb(1, 1, 0),
           });
           [headers, ...rows.slice(i, i + 22)].forEach((row, j) =>
             row.forEach((value, k) => {
@@ -107,6 +136,7 @@ export function Directory({
         onChange={(e) => tools.search(e.target.value)}
       />
       <select
+        hidden={report}
         aria-label="Estado"
         value={tools.status}
         onChange={(e) => tools.change(e.target.value)}

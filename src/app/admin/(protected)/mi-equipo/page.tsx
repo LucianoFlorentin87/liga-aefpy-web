@@ -1,3 +1,4 @@
+import {Control} from "@/components/admin/Control"
 import { StatCard } from "@/components/admin/StatCard";
 import { Pulse } from "@/components/admin/Pulse";
 import Link from "next/link";
@@ -55,6 +56,7 @@ export default async function MiEquipoPage() {
         <p className="arena-overline">Panel del delegado</p>
         <h1>{team.name}</h1>
       </div>
+      <Control/>
       <div className="admin-season-strip">
         <div>
           <span>{season.name} / Tu plantel</span>

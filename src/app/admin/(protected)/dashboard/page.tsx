@@ -1,3 +1,4 @@
+import {Control} from "@/components/admin/Control"
 import { Pulse } from "@/components/admin/Pulse";
 import Link from "next/link";
 import type { Metadata } from "next";
@@ -120,6 +121,7 @@ export default async function DashboardPage() {
         </p>
       </div>
 
+      <Control/>
       <div className="admin-season-strip">
         <div>
           <span>Competición actual</span>

@@ -111,7 +111,7 @@ export async function updateMatchAction(_prevState: FormState, formData: FormDat
   if (target.date.getTime() !== new Date(parsed.data.date).getTime() || target.time !== parsed.data.time || target.status !== parsed.data.status || target.venue !== parsed.data.venue || target.homeTeamId !== home.id || target.awayTeamId !== away.id) {
     for (const teamId of new Set([target.homeTeamId, target.awayTeamId, home.id, away.id])) await notifyTeamDelegates({ teamId, type: parsed.data.status === "FINALIZADO" ? "RESULTADO" : "CALENDARIO", title: "Cambio en un partido", body: `${home.name} vs ${away.name} · Jornada ${parsed.data.matchday}. Estado: ${matchStatusLabel(parsed.data.status)}. Horario: ${parsed.data.time} h.`, href: "/fixture", sourceKey: "match-updated:" + id + ":" + Date.now() });
   }
-  await logActivity(`${actor.firstName} ${actor.lastName} actualizó el partido ${home.name} vs ${away.name}.`, actor.id);
+  await logActivity(`${actor.firstName} ${actor.lastName} actualizó el partido ${home.name} vs ${away.name} · F${target.matchday} ${target.date.toISOString().slice(0,10)} ${target.time} ${target.venue} ${target.status} → F${parsed.data.matchday} ${parsed.data.date} ${parsed.data.time} ${parsed.data.venue} ${parsed.data.status}.`, actor.id);
   revalidatePath("/admin/partidos");
   revalidatePath(`/admin/partidos/${id}`);
   revalidatePath("/admin/resultados");

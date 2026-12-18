@@ -17,6 +17,13 @@ test("altas y lotes no pueden elegir una liga distinta", () => {
   assert.deepEqual(scopeLeagueArgs("Team", "create", { data: { name: "Club", seasonId: "otra" } }, "actual"), { data: { name: "Club", seasonId: "actual" } });
   assert.deepEqual(scopeLeagueArgs("Player", "createMany", { data: [{ teamId: "a" }, { teamId: "b", seasonId: "otra" }] }, "actual"), { data: [{ teamId: "a", seasonId: "actual" }, { teamId: "b", seasonId: "actual" }] });
 });
+test("los envíos del panel preservan el equipo y no mezclan temporadas", () => {
+  for (const op of ["findFirst", "update", "count"]) {
+    const scoped = scopeLeagueArgs("PanelEntry", op, { where: { teamId: "club", id: "envio" } }, "actual");
+    assert.deepEqual(scoped.where, {teamId:"club", id:"envio", AND:[{seasonId:"actual"}]});
+  }
+  assert.deepEqual(scopeLeagueArgs("PanelEntry","create",{data:{seasonId:"otra"}},"actual"),{data:{seasonId:"actual"}});
+});
 test("usuarios y roles no se mezclan con los registros deportivos", () => {
   assert.deepEqual(scopeLeagueArgs("User", "findUnique", { where: { id: "delegado" } }, "liga"), { where: { id: "delegado" } });
 });

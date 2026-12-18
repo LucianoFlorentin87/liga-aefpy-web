@@ -1,4 +1,4 @@
-const DIRECT_MODELS = new Set(["Team", "Player", "Match", "Sanction", "PointAdjustment", "Video", "News", "LeagueRegistration"]);
+const DIRECT_MODELS = new Set(["Team", "Player", "Match", "Sanction", "PointAdjustment", "Video", "News", "LeagueRegistration", "PanelEntry"]);
 const MATCH_MODELS = new Set(["MatchGoal", "MatchCard", "MatchParticipation", "Prediction"]);
 export const READ_OPERATIONS = new Set(["findMany", "findFirst", "findFirstOrThrow", "findUnique", "findUniqueOrThrow", "count", "aggregate", "groupBy"]);
 const FILTER_OPERATIONS = new Set([...READ_OPERATIONS, "update", "updateMany", "updateManyAndReturn", "delete", "deleteMany", "upsert"]);

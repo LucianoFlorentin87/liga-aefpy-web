@@ -32,7 +32,7 @@ import {
 } from "react-icons/fa6";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import type { AdminNavGroup } from "@/lib/admin-nav";
 import { AdminNavIcon } from "@/components/admin/AdminNavIcon";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -206,6 +206,34 @@ export function AdminShell({
   unreadNotifications: number;
   children: React.ReactNode;
 }) {
+  const router = useRouter();
+  useEffect(() => {
+    let last = "";
+    const stop = new AbortController();
+    async function check() {
+      if (document.hidden) return;
+      try {
+        const res = await fetch("/admin/avisos", {
+          signal: stop.signal,
+          cache: "no-store",
+        });
+        if (!res.ok || res.redirected) return;
+        const { count, time } = await res.json();
+        if (count !== unreadNotifications || (last && last !== time))
+          router.refresh();
+        last = time;
+      } catch {
+        /* Recuperar en la próxima consulta. */
+      }
+    }
+    const interval = setInterval(check, 15000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(interval);
+      stop.abort();
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [router, unreadNotifications]);
   const [mobileOpen, setMobileOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const drawerRef = useRef<HTMLElement>(null);

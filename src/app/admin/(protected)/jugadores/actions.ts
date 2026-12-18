@@ -143,7 +143,7 @@ export async function updatePlayerAction(_prevState: FormState, formData: FormDa
     },
   });
 
-  await logActivity(`${actor.firstName} ${actor.lastName} editó el jugador "${playerFullName(parsed.data)}".`, actor.id);
+  await logActivity(`${actor.firstName} ${actor.lastName} editó el jugador ${id} · ${playerFullName(target)} #${target.jerseyNumber} ${target.position} ${target.status} (${target.teamId}) → ${playerFullName(parsed.data)} #${parsed.data.jerseyNumber} ${parsed.data.position} ${parsed.data.status} (${parsed.data.teamId}).`, actor.id);
   revalidatePath("/admin/jugadores");
   revalidatePath("/equipos");
   return { success: "Jugador actualizado." };

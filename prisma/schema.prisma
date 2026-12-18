@@ -203,6 +203,7 @@ enum PlayerStatus {
 }
 
 model Player {
+  gameId String?
   portrait PlayerPortrait?
   seasonId     String         @default(dbgenerated("current_league_season_id()"))
   season       Season         @relation(fields: [seasonId], references: [id])
@@ -247,6 +248,21 @@ model PlayerPortrait {
   playerId String @id
   player Player @relation(fields:[playerId],references:[id],onDelete:Cascade)
   image String
+}
+
+model PanelEntry {
+  id String @id @default(cuid())
+  seasonId String
+  teamId String
+  author String
+  kind String
+  subject String
+  body String
+  evidence String?
+  state String @default("Pendiente")
+  answer String?
+  createdAt DateTime @default(now())
+  @@index([seasonId, teamId, createdAt])
 }
 
 // Carta de eFootball scrapeada de eFHUB (efhub.com) y elegida por el admin
