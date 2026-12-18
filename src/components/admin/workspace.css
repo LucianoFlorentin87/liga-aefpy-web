@@ -1,22 +1,5 @@
 /* Shared panel navigation and working surfaces. */
 :root[data-theme="dark"] #admin-main {
-  color-scheme:dark;
-  --background:#05052a;
-  --foreground:#f5f6ff;
-  --color-surface:#101044;
-  --color-navy-900:#fff;
-  --color-navy-100:#25256c;
-  --color-red-accent:#ff0;
-  --color-gray-50:#111143;
-  --color-gray-100:#1d1d5e;
-  --color-gray-200:#393981;
-  --color-gray-300:#6666b5;
-  --color-gray-400:#a8afe0;
-  --color-gray-500:#bfc6eb;
-  --color-gray-600:#d4d8fa;
-  --color-gray-700:#e2e5ff;
-  --color-gray-800:#eef0ff;
-  --color-gray-900:#fff;
   --panel-border:var(--color-gray-200);
   --panel-tint:var(--color-gray-100);
   background:var(--background);

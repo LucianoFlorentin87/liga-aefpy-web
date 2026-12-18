@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display, Saira_Stencil } from "next/font/google";
 import "./globals.css";
+import "./dark-theme.css";
 
 const inter = Inter({
   variable: "--font-body",

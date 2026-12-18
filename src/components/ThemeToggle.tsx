@@ -41,7 +41,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       type="button"
       onClick={toggle}
       aria-label={isDark ? "Cambiar a modo claro" : "Cambiar a modo oscuro"}
-      title={isDark ? "Modo claro" : "Modo oscuro"}
+      title={isDark ? "Modo oscuro activo · Cambiar a modo claro" : "Modo claro activo · Cambiar a modo oscuro"}
       className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-lg transition-colors ${className}`}
     >
       {isDark ? (
