@@ -48,6 +48,9 @@ export async function proxy(request: NextRequest) {
       "/admin/cuenta",
       "/admin/comite",
       "/admin/notificaciones",
+      "/admin/avisos",
+      // La ruta de evidencia verifica el equipo del delegado y la temporada.
+      "/admin/evidencia",
       "/admin/aceptar-reglamento",
       // No abre /admin/jugadores (esa pantalla sigue vedada al delegado):
       // sólo el endpoint de búsqueda de cartas, que el picker de
