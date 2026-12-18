@@ -134,13 +134,13 @@ export function PointAdjustmentsManager({
               <tbody>
                 {adjustments.map((a) => (
                   <tr key={a.id}>
-                    <td className="font-semibold text-[var(--color-navy-900)]">{a.team.name}</td>
-                    <td className="text-center font-bold" style={{ color: a.points < 0 ? "var(--color-red-accent)" : "var(--color-green-text)" }}>
+                    <td data-field="Equipo" className="font-semibold text-[var(--color-navy-900)]">{a.team.name}</td>
+                    <td data-field="Puntos" className="text-center font-bold" style={{ color: a.points < 0 ? "var(--color-red-accent)" : "var(--color-green-text)" }}>
                       {a.points > 0 ? `+${a.points}` : a.points}
                     </td>
-                    <td>{a.reason}</td>
-                    <td>{new Intl.DateTimeFormat("es-PY", { dateStyle: "short" }).format(a.createdAt)}</td>
-                    <td>
+                    <td data-field="Motivo">{a.reason}</td>
+                    <td data-field="Fecha">{new Intl.DateTimeFormat("es-PY", { dateStyle: "short" }).format(a.createdAt)}</td>
+                    <td data-field="Acciones">
                       <form
                         action={deletePointAdjustmentAction}
                         onSubmit={(e) => {

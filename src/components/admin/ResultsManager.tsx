@@ -131,19 +131,19 @@ export function ResultsManager({ matches }: { matches: MatchRow[] }) {
                   const { home: homeGoals, away: awayGoals } = getMatchScore(m);
                   return (
                     <tr key={m.id}>
-                      <td>{m.matchday}</td>
-                      <td>{formatDateShort(m.date)}</td>
-                      <td className="font-semibold text-[var(--color-navy-900)]">
+                      <td data-field="Jornada">{m.matchday}</td>
+                      <td data-field="Fecha">{formatDateShort(m.date)}</td>
+                      <td data-field="Partido" className="font-semibold text-[var(--color-navy-900)]">
                         {m.homeTeam.name} vs {m.awayTeam.name}
                       </td>
-                      <td className="text-center font-bold">
+                      <td data-field="Resultado" className="text-center font-bold">
                         {m.status === "PROGRAMADO" ? "—" : `${homeGoals} - ${awayGoals}`}
                       </td>
-                      <td>
+                      <td data-field="Estado">
                         <MatchStatusBadge status={m.status} />
                         {m.forfeitedTeamId && <span className="badge badge-amber ml-1.5">Por abandono</span>}
                       </td>
-                      <td>
+                      <td data-field="Acciones">
                         <Link href={`/admin/partidos/${m.id}`} className="btn btn-primary !px-2.5 !py-1 text-xs">
                           Cargar resultado
                         </Link>

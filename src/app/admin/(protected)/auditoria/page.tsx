@@ -120,11 +120,11 @@ export default async function AuditoriaPage({
               <tbody>
                 {entries.map((entry) => (
                   <tr key={entry.id}>
-                    <td className="whitespace-nowrap text-[var(--color-gray-500)]">{formatDateTime(entry.createdAt)}</td>
-                    <td className="whitespace-nowrap font-semibold text-[var(--color-navy-900)]">
+                    <td data-field="Fecha y hora" className="whitespace-nowrap text-[var(--color-gray-500)]">{formatDateTime(entry.createdAt)}</td>
+                    <td data-field="Usuario" className="whitespace-nowrap font-semibold text-[var(--color-navy-900)]">
                       {entry.user ? `${entry.user.firstName} ${entry.user.lastName}` : "—"}
                     </td>
-                    <td>{entry.message}</td>
+                    <td data-field="Acción">{entry.message}</td>
                   </tr>
                 ))}
               </tbody>

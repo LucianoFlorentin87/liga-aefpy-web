@@ -139,23 +139,23 @@ export function SanctionsManager({ sanctions, players }: { sanctions: SanctionRo
               <tbody>
                 {sanctions.map((s) => (
                   <tr key={s.id}>
-                    <td className="font-semibold text-[var(--color-navy-900)]">
+                    <td data-field="Jugador" className="font-semibold text-[var(--color-navy-900)]">
                       <span className="flex items-center gap-2">
                         <PlayerCardThumb name={playerFullName(s.player)} cardImageUrl={s.player.efhubCard?.cardImageUrl} size={136} />
                         {playerFullName(s.player)}
                       </span>
                     </td>
-                    <td>{s.team.name}</td>
-                    <td>{s.reason}</td>
-                    <td className="text-center">{s.matchesCount}</td>
-                    <td>
+                    <td data-field="Equipo">{s.team.name}</td>
+                    <td data-field="Motivo">{s.reason}</td>
+                    <td data-field="Partidos" className="text-center">{s.matchesCount}</td>
+                    <td data-field="Vigencia">
                       {formatDateShort(s.startDate)}
                       {s.endDate ? ` – ${formatDateShort(s.endDate)}` : ""}
                     </td>
-                    <td>
+                    <td data-field="Estado">
                       <SanctionStatusBadge status={s.status} />
                     </td>
-                    <td>
+                    <td data-field="Acciones">
                       <div className="flex flex-wrap gap-1.5">
                         <button className="btn btn-ghost !px-2 !py-1 text-xs" onClick={() => setPanel({ mode: "edit", sanction: s })}>
                           Editar

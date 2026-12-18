@@ -207,18 +207,18 @@ export function UsersManager({ users, actorId, teams }: { users: UserRow[]; acto
               <tbody>
                 {users.map((u) => (
                   <tr key={u.id}>
-                    <td className="font-semibold text-[var(--color-navy-900)]">
+                    <td data-field="Nombre" className="font-semibold text-[var(--color-navy-900)]">
                       {u.firstName} {u.lastName}
                       {u.id === actorId && <span className="ml-1.5 text-xs text-[var(--color-gray-500)]">(vos)</span>}
                     </td>
-                    <td>{u.username}</td>
-                    <td>{u.email}</td>
-                    <td>{roleLabel(u.role.key)}</td>
-                    <td>{u.team?.name ?? "—"}</td>
-                    <td>
+                    <td data-field="Usuario">{u.username}</td>
+                    <td data-field="Correo">{u.email}</td>
+                    <td data-field="Rol">{roleLabel(u.role.key)}</td>
+                    <td data-field="Equipo">{u.team?.name ?? "—"}</td>
+                    <td data-field="Estado">
                       <ActiveStatusBadge status={u.status} />
                     </td>
-                    <td>
+                    <td data-field="Acciones">
                       <div className="flex flex-wrap gap-1.5">
                         <button className="btn btn-ghost !px-2 !py-1 text-xs" onClick={() => setPanel({ mode: "edit", user: u })}>
                           Editar

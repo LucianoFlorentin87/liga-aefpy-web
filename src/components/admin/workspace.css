@@ -1,0 +1,179 @@
+/* Shared panel navigation and working surfaces. */
+#admin-main {
+  --panel-blue:#08088f;
+  --panel-tint:#eff0ff;
+  --panel-border:#d9dafa;
+  --panel-gradient:radial-gradient(ellipse at top right,#4040ff,transparent 64%),#060696;
+  container:workspace / inline-size;
+}
+.workspace-nav {
+  display:flex;
+  background:var(--panel-blue);
+  padding:6px;
+  border-radius:28px;
+  gap:3px;
+  margin-bottom:clamp(20px,2vw,32px);
+}
+.workspace-nav a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex:1;
+  gap:7px;
+  padding:9px 5px;
+  min-height:44px;
+  border-radius:36px;
+  color:white;
+  font-size:13px;
+  font-weight:750;
+  line-height:1.2;
+  text-align:center;
+  text-decoration:none;
+}
+.workspace-nav svg{flex:none}
+.workspace-nav a:hover{background:#3132fe}
+.workspace-nav a[aria-current]{background:#ff0;color:var(--panel-blue)}
+.workspace-nav a:focus-visible{outline:3px solid #ff0082;outline-offset:1px}
+#admin-main:has(.workspace-nav) h1 {
+  font:normal clamp(1.85rem,3.8cqw,2.7rem)/1.1 var(--font-stencil),sans-serif;
+  color:var(--panel-blue);
+  letter-spacing:-.02em;
+  overflow-wrap:anywhere;
+}
+#admin-main :is(.moderation,.admin-preferences,.admin-page-stack){max-width:100%}
+#admin-main[data-section=comite] > div{max-width:100%}
+#admin-main[data-section=comite] header>p:first-child {
+  color:var(--panel-blue);letter-spacing:.13em;text-transform:uppercase;font-size:11px;font-weight:850;margin-bottom:10px
+}
+#admin-main :is(.card,.admin-dialog-card,.admin-tool-card,.moderation article,.moderation .suspension,.panel-tools,.club-grid article,.admin-season-strip),
+#admin-main[data-section=comite] :is(section,form).rounded-xl {
+  border-radius:17px;
+  min-width:0;
+  border-color:var(--panel-border);
+  box-shadow:0 5px 16px #00006b08;
+}
+#admin-main :is(.admin-stat-card,.club-grid article,.admin-tool-card,.pulse > .card,.card:has(>b.tabular-nums)) {
+  background:var(--panel-gradient);
+  color:white;
+  --color-gray-500:#d6dcff;
+  --color-gray-600:#e1e4ff;
+  --color-navy-900:white;
+  --color-red-accent:#ff0;
+  border-color:#3030ee;
+}
+#admin-main :is(.card:has(>b.tabular-nums)>b,.admin-stat-card>p:last-child){color:#ff0;font-family:var(--font-stencil),sans-serif}
+#admin-main :is(.card,.moderation,.admin-page-stack,.admin-preferences) :is(h2,h3):not(.ops *) {
+  font-family:var(--font-stencil),sans-serif;
+  font-weight:normal;
+  letter-spacing:-.015em;
+  line-height:1.2;
+  overflow-wrap:anywhere;
+}
+#admin-main[data-section=comite] section h2,
+#admin-main .card>.section-title,
+#admin-main .moderation h2 {
+  font:normal clamp(1.3rem,2.1cqw,1.65rem)/1.2 var(--font-stencil),sans-serif;
+}
+#admin-main :is(.panel-tools,.moderation .suspension) {background:var(--panel-tint);color:var(--panel-blue);border:1px solid var(--panel-border)}
+#admin-main :is(.btn,.panel-tools button,.step-row button){border-radius:36px;min-height:42px;font-weight:750}
+#admin-main :is(.btn-primary,.btn-navy,.step-row button[aria-pressed=true],.panel-tools button):not(.ops *){background:var(--panel-blue);color:white;border:1px solid var(--panel-blue)}
+#admin-main :is(.btn-primary,.btn-navy,.panel-tools button):enabled:hover{background:#3132fe;color:white}
+#admin-main :is(.admin-tool-card,.admin-stat-card,.club-grid,.pulse) .btn-primary{background:#ff0;color:#000096}
+#admin-main :is(.input,.panel-tools input,.panel-tools select):not([type=checkbox],[type=radio]){min-height:44px;border-radius:10px;max-width:100%}
+#admin-main .card:has(>.club-grid){padding:0;box-shadow:none;border:0;background:transparent}
+#admin-main .club-grid article h2{font-size:1.23rem}
+#admin-main :is(.table-scroll,.overflow-x-auto){max-width:100%;min-width:0}
+#admin-main table:not(.ops *) thead th{background:var(--panel-tint);color:var(--panel-blue);font-size:.75rem;font-weight:800}
+#admin-main table:not(.ops *) tbody tr:hover {background:#6868ff11}
+#admin-main[data-section=notificaciones] nav:not(.workspace-nav){gap:6px}
+#admin-main[data-section=notificaciones] nav:not(.workspace-nav) a{border-radius:36px;padding:12px 20px;background:var(--panel-tint);font-weight:700;color:var(--panel-blue);text-decoration:none}
+#admin-main[data-section=notificaciones] nav:not(.workspace-nav) a[aria-current]{background:var(--panel-blue);color:white}
+#admin-main[data-section=notificaciones] article.border-l-4{border-left-color:#ff0082}
+#admin-main[data-section=notificaciones] article h2{font-size:1.3rem;margin-top:6px}
+@container workspace (max-width:850px){
+  .workspace-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:18px}
+  .workspace-nav a{flex-direction:column;gap:4px;font-size:clamp(11px,3.35cqw,12px);padding:7px 1px;border-radius:13px;overflow-wrap:anywhere}
+  .workspace-nav:has(> a:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .workspace-nav:has(> a:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+  .workspace-nav:has(> a:nth-child(5):last-child) a{grid-column:span 2}
+  .workspace-nav:has(> a:nth-child(5):last-child) a:nth-child(n+4){grid-column:span 3}
+  #admin-main :is(.panel-tools,.step-row){flex-wrap:wrap}
+  #admin-main .step-row button{flex:1 1 8rem}
+  #admin-main .card{overflow-wrap:anywhere}
+}
+@container workspace (max-width:800px){
+  #admin-main table:has(td[data-field]),
+  #admin-main table:has(td[data-field]) tbody {
+    display:block;
+    width:100%;
+    min-width:0;
+  }
+  #admin-main table:has(td[data-field]) thead:not(:has(input)),
+  #admin-main table:has(td[data-field]) th:not(:has(input)){
+    position:absolute;
+    width:1px;height:1px;
+    overflow:hidden;
+    clip-path:inset(50%);
+  }
+  #admin-main table:has(td[data-field]) th:has(input){
+    display:flex;align-items:center;gap:10px;width:max-content;
+    padding:10px 14px;border-radius:30px;margin-bottom:10px;
+  }
+  #admin-main table:has(td[data-field]) th:has(input)::after{content:"Seleccionar todos"}
+  #admin-main table:has(td[data-field]) tbody tr{
+    display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+    border:1px solid var(--panel-border);
+    border-radius:14px;
+    background:white;
+    overflow:hidden;
+    margin-bottom:12px;
+  }
+  #admin-main table td[data-field]{
+    display:block;
+    min-width:0;
+    text-align:left;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    padding:10px 12px;
+    border:0;
+    font-size:14px;
+  }
+  #admin-main td[data-field]::before{
+    content:attr(data-field);display:block;font-size:10px;
+    text-transform:uppercase;font-weight:800;letter-spacing:.065em;
+    color:#4c5383;margin-bottom:4px;
+  }
+  #admin-main table td:is([data-field=Acciones],[data-field=Correo],[data-field=Acción],[data-field=Motivo],[data-field=Partido],[data-field=Vigencia],[data-field=Equipo],[data-field=Nombre],[data-field=Jugador]){
+    grid-column:1/-1;
+  }
+  #admin-main table td:is([data-field=Partido],[data-field=Nombre],[data-field=Jugador]){
+    grid-row:1;
+    font-weight:800;
+    background:var(--panel-tint);
+    color:var(--panel-blue);
+  }
+  #admin-main td[data-field=Acciones]>div{flex-wrap:wrap}
+  #admin-main td[data-field=Acciones] .btn-ghost{background:var(--panel-tint);color:var(--panel-blue)}
+  #admin-main[data-section=posiciones] table:has(td[data-field]) tbody tr{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #admin-main[data-section=posiciones] table td[data-field=Equipo]{grid-column:2/-1}
+  #admin-main[data-section=posiciones] td:nth-child(-n+2){background:var(--panel-tint);color:var(--panel-blue)}
+  #admin-main[data-section=posiciones] td:last-child{background:#ff0;color:var(--panel-blue)}
+  #admin-main[data-section=usuarios] h1+div{flex-wrap:wrap}
+}
+#admin-main .admin-dialog-card{
+  border:0;
+  box-shadow:0 20px 65px #00004a40;
+}
+#admin-main .admin-dialog-card>div:first-child{
+  margin:-1.25rem -1.25rem 1.25rem;
+  padding:1rem 1.25rem;
+  background:var(--panel-gradient);
+  border-radius:17px 17px 0 0;
+  border:0;
+}
+#admin-main .admin-dialog-card>div:first-child .section-title{color:#ff0}
+#admin-main .admin-dialog-card>div:first-child .btn-ghost{color:white;min-width:42px;background:#ffffff22}
+@media(prefers-reduced-motion:no-preference){
+  .workspace-nav a,#admin-main .btn{transition:background-color .18s,color .18s,transform .18s}
+  .workspace-nav a:hover{transform:translateY(-1px)}
+}

@@ -25,17 +25,17 @@ export function ScorersTable({ rows, limit }: { rows: ScorerRow[]; limit?: numbe
         <tbody>
           {data.map((row, index) => (
             <tr key={row.playerId}>
-              <td className="font-semibold text-[var(--color-gray-500)]">{index + 1}</td>
-              <td className="font-semibold text-[var(--color-navy-900)]">
+              <td data-field="Pos" className="font-semibold text-[var(--color-gray-500)]">{index + 1}</td>
+              <td data-field="Jugador" className="font-semibold text-[var(--color-navy-900)]">
                 <span className="flex items-center gap-2">
                   <PlayerCardThumb name={row.playerName} cardImageUrl={row.cardImageUrl} size={136} />
                   {row.playerName}
                 </span>
               </td>
-              <td>{row.teamName}</td>
-              <td className="text-center font-bold text-[var(--color-red-accent)]">{row.goals}</td>
-              <td className="text-center">{row.matchesPlayed}</td>
-              <td className="text-center">{row.average.toFixed(2)}</td>
+              <td data-field="Equipo">{row.teamName}</td>
+              <td data-field="Goles" className="text-center font-bold text-[var(--color-red-accent)]">{row.goals}</td>
+              <td data-field="PJ" className="text-center">{row.matchesPlayed}</td>
+              <td data-field="Promedio" className="text-center">{row.average.toFixed(2)}</td>
             </tr>
           ))}
         </tbody>

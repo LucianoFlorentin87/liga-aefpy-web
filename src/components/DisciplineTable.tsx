@@ -30,17 +30,17 @@ export function DisciplineTable({ rows, limit }: { rows: DisciplineRow[]; limit?
         <tbody>
           {data.map((row) => (
             <tr key={row.playerId}>
-              <td className="font-semibold text-[var(--color-navy-900)]">
+              <td data-field="Jugador" className="font-semibold text-[var(--color-navy-900)]">
                 <span className="flex items-center gap-2">
                   <PlayerCardThumb name={row.playerName} cardImageUrl={row.cardImageUrl} size={136} />
                   {row.playerName}
                 </span>
               </td>
-              <td>{row.teamName}</td>
-              <td className="text-center">{row.matchesPlayed}</td>
-              <td className="text-center font-semibold">{row.yellowCards}</td>
-              <td className="text-center font-semibold text-[var(--football-card-red)]">{row.redCards}</td>
-              <td className="text-center">
+              <td data-field="Equipo">{row.teamName}</td>
+              <td data-field="PJ" className="text-center">{row.matchesPlayed}</td>
+              <td data-field="Amarillas" className="text-center font-semibold">{row.yellowCards}</td>
+              <td data-field="Rojas" className="text-center font-semibold text-[var(--football-card-red)]">{row.redCards}</td>
+              <td data-field="Sanciones" className="text-center">
                 {row.sanctionsCount === 0 ? (
                   row.sanctionsCount
                 ) : (

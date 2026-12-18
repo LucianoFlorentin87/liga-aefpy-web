@@ -375,7 +375,7 @@ export function MatchesManager({ matches, teams }: { matches: MatchRow[]; teams:
                   const hasRelated = m._count.goals > 0 || m._count.cards > 0;
                   return (
                     <tr key={m.id}>
-                      <td>
+                      <td data-field="Seleccionar">
                         <input
                           type="checkbox"
                           aria-label={`Seleccionar ${m.homeTeam.name} vs ${m.awayTeam.name}`}
@@ -383,16 +383,16 @@ export function MatchesManager({ matches, teams }: { matches: MatchRow[]; teams:
                           onChange={() => toggleOne(m.id)}
                         />
                       </td>
-                      <td>{m.matchday}</td>
-                      <td>{formatDateShort(m.date)}</td>
-                      <td className="font-semibold text-[var(--color-navy-900)]">
+                      <td data-field="Jornada">{m.matchday}</td>
+                      <td data-field="Fecha">{formatDateShort(m.date)}</td>
+                      <td data-field="Partido" className="font-semibold text-[var(--color-navy-900)]">
                         {m.homeTeam.name} vs {m.awayTeam.name}
                       </td>
-                      <td>{m.venue}</td>
-                      <td>
+                      <td data-field="Cancha">{m.venue}</td>
+                      <td data-field="Estado">
                         <MatchStatusBadge status={m.status} />
                       </td>
-                      <td>
+                      <td data-field="Acciones">
                         <div className="flex flex-wrap gap-1.5">
                           <Link href={`/admin/partidos/${m.id}`} className="btn btn-ghost !px-2 !py-1 text-xs">
                             Ver / cargar resultado

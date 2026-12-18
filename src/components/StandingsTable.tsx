@@ -33,13 +33,13 @@ export function StandingsTable({ rows, limit, ranked = hasCompetitiveStandings(r
         <tbody>
           {data.map((row, index) => (
             <tr key={row.teamId}>
-              <td className="font-semibold text-[var(--color-gray-500)]">
+              <td data-field="Pos" className="font-semibold text-[var(--color-gray-500)]">
                 <span className="flex items-center gap-1.5">
                   {ranked ? index + 1 : "—"}
                   {ranked && <PositionTrendIcon trend={row.trend} />}
                 </span>
               </td>
-              <td className="font-semibold text-[var(--color-navy-900)]">
+              <td data-field="Equipo" className="font-semibold text-[var(--color-navy-900)]">
                 <span className="flex min-w-0 items-center gap-2">
                   <TeamCrest name={row.teamName} shortName={row.teamShortName} logoUrl={row.logoUrl} size={20} />
                   <span className="truncate">{row.teamName}</span>
@@ -50,14 +50,14 @@ export function StandingsTable({ rows, limit, ranked = hasCompetitiveStandings(r
                   )}
                 </span>
               </td>
-              <td className="text-center">{row.pj}</td>
-              <td className="text-center">{row.pg}</td>
-              <td className="text-center">{row.pe}</td>
-              <td className="text-center">{row.pp}</td>
-              <td className="text-center">{row.gf}</td>
-              <td className="text-center">{row.gc}</td>
-              <td className="text-center">{row.dg > 0 ? `+${row.dg}` : row.dg}</td>
-              <td className="text-center font-bold text-[var(--color-navy-900)]">{row.pts}</td>
+              <td data-field="PJ" className="text-center">{row.pj}</td>
+              <td data-field="PG" className="text-center">{row.pg}</td>
+              <td data-field="PE" className="text-center">{row.pe}</td>
+              <td data-field="PP" className="text-center">{row.pp}</td>
+              <td data-field="GF" className="text-center">{row.gf}</td>
+              <td data-field="GC" className="text-center">{row.gc}</td>
+              <td data-field="DG" className="text-center">{row.dg > 0 ? `+${row.dg}` : row.dg}</td>
+              <td data-field="Pts" className="text-center font-bold text-[var(--color-navy-900)]">{row.pts}</td>
             </tr>
           ))}
         </tbody>

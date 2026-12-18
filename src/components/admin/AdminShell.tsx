@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useId, useRef, useState } from "react";
 import "./panel.css";
+import "./workspace.css";
 import {
   FaHouse,
   FaBell,
@@ -66,6 +67,47 @@ const icons: Record<string, typeof FaHouse> = {
   historico: FaClockRotateLeft,
   cuenta: FaUser,
 };
+const workspaces = [
+  ["ligas", "inscripciones", "equipos", "jugadores"],
+  ["partidos", "resultados", "posiciones", "goleadores", "disciplina"],
+  ["comite", "reglamento", "sanciones", "ajustes-puntos", "disciplina"],
+  ["noticias", "videos", "comunidad"],
+  ["usuarios", "auditoria", "configuracion", "cuenta", "notificaciones"],
+];
+const sectionNames: Record<string, string> = {
+  ligas: "Ligas", partidos: "Fixture", resultados: "Resultados",
+  posiciones: "Posiciones", "ajustes-puntos": "Ajustes", comite: "Comité",
+  configuracion: "Configuración", "aceptar-reglamento": "Reglamento",
+  cuenta: "Cuenta", notificaciones: "Avisos",
+};
+
+function SectionLinks({ route, delegate, groups }: {
+  route: string; delegate: boolean; groups: AdminNavGroup[];
+}) {
+  const current = route.split("/")[2];
+  const home = delegate ? "mi-equipo" : "dashboard";
+  if (current === home) return null;
+  const items = groups.flatMap(group => group.items);
+  const group = delegate
+    ? ["comite", "aceptar-reglamento", "notificaciones", "cuenta"]
+    : workspaces.find(keys => keys.includes(current)) ?? [];
+  const visible = [home, ...group].filter(key =>
+    key === "cuenta" || items.some(item => item.href === "/admin/" + key)
+  );
+  return (
+    <nav className="workspace-nav" aria-label="Secciones relacionadas">
+      {visible.map(key => {
+        const href = "/admin/" + key;
+        const Icon = icons[key];
+        return <Link key={key} href={href} aria-current={key === current ? "page" : undefined}>
+          <Icon aria-hidden="true" />
+          {key === home ? "Resumen" : sectionNames[key] ?? items.find(i => i.href === href)?.label}
+        </Link>;
+      })}
+    </nav>
+  );
+}
+
 function SidebarNav({
   groups,
   counts,
@@ -508,7 +550,8 @@ export function AdminShell({
             );
           })}
         </nav>
-        <main id="admin-main" tabIndex={-1} className="admin-main">
+        <main id="admin-main" tabIndex={-1} className="admin-main" data-section={route.split("/")[2]}>
+          <SectionLinks route={route} delegate={delegate} groups={navGroups} />
           {children}
         </main>
       </div>

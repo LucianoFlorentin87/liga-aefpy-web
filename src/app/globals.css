@@ -1620,7 +1620,7 @@ table.data-table tbody tr:hover {
   --color-gray-800: #20294d;
   --color-gray-900: #13134c;
 }
-:root:not([data-theme="light"]) .admin-main :is(.card,.admin-tool-card,.admin-dialog-card) {
+:root:not([data-theme="light"]) .admin-main :is(.admin-stat-card,.pulse > .card,.admin-tool-card) {
   color-scheme: dark;
   color: #fff;
   --background: #000096;
