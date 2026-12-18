@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
 import type { AdminNavIconKey } from "@/lib/admin-nav";
 import { AdminNavIcon } from "@/components/admin/AdminNavIcon";
@@ -8,9 +11,15 @@ import { AdminNavIcon } from "@/components/admin/AdminNavIcon";
  * aplicado como lanzador de secciones en el dashboard.
  */
 export function AdminToolCard({ href, label, icon, category }: { href: string; label: string; icon: AdminNavIconKey; category: string }) {
+  const [pressed, setPressed] = useState(false);
   return (
     <Link
       href={href}
+      data-pressed={pressed || undefined}
+      onPointerDown={(event) => setPressed(event.pointerType !== "mouse")}
+      onPointerUp={() => setPressed(false)}
+      onPointerCancel={() => setPressed(false)}
+      onPointerLeave={() => setPressed(false)}
       className="admin-tool-card group flex flex-col gap-2 rounded-xl border-2 border-[var(--color-gray-200)] bg-[var(--color-surface)] p-3.5 transition-colors hover:border-[var(--color-red-accent)]"
     >
       <div className="flex items-center justify-between">
